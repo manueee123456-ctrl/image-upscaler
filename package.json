@@ -27,7 +27,7 @@
     "pdfjs-dist": "6.5.438",
     "upscaler": "1.0.0"
   },
-  "description": "Pixcale — privacy-first image upscaler, compressor and PDF tools. Web + Windows desktop, 100% local.",
+  "description": "Pixcale \u2014 privacy-first image upscaler, compressor and PDF tools. Web + Windows desktop, 100% local.",
   "devDependencies": {
     "@types/node": "26.6.12",
     "electron": "45.8.2",
@@ -47,5 +47,5 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

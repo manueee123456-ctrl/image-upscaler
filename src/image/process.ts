@@ -4,6 +4,7 @@ import { resizeLanczos } from './lanczos';
 import { denoise, sharpen } from './filters';
 import { encode } from './encode';
 import { upscaleAi } from './ai';
+import { enhanceImage } from './enhance';
 
 const MAX_PIXELS = 80_000_000; // guard against accidental 16k x 16k canvases
 const PRESET_CAPS: Record<string, [number, number]> = {
@@ -37,13 +38,16 @@ export async function processImage(
   const { width, height } = targetSize(source.bitmap.width, source.bitmap.height, s);
   const untouched =
     width === source.bitmap.width && height === source.bitmap.height &&
-    s.denoise === 0 && s.sharpen === 0 && s.targetKb === 0 &&
+    s.enhance === 0 && s.denoise === 0 && s.sharpen === 0 && s.targetKb === 0 &&
     s.format === source.file.type;
   if (untouched && !s.stripExif) {
     return { blob: source.file, width, height, url: URL.createObjectURL(source.file) };
   }
 
   let canvas = bitmapToCanvas(source.bitmap);
+  // Clean the source first: artifacts removed at native resolution
+  // upscale far better than artifacts enlarged then smoothed.
+  if (s.enhance > 0) canvas = await enhanceImage(canvas, s.enhance, onProgress);
   if (width !== canvas.width || height !== canvas.height) {
     if (s.algorithm === 'ai' && width > canvas.width) {
       const factor = width / canvas.width;

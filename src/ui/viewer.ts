@@ -102,7 +102,7 @@ export class Viewer {
 
   private applyTransform(): void {
     this.canvas.style.transform = `translate(${this.tx}px, ${this.ty}px) scale(${this.scale})`;
-    el('zoom-label').textContent = this.fitMode ? 'Fit' : `${Math.round(this.scale * 100)}%`;
+    el('zoom-label').textContent = this.fitMode ? 'Adatta' : `${Math.round(this.scale * 100)}%`;
   }
 
   private bindDrag(): void {

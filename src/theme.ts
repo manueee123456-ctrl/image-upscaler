@@ -15,5 +15,5 @@ export function initTheme(): void {
 
 function apply(theme: string): void {
   document.documentElement.dataset.theme = theme;
-  el('theme-toggle').textContent = theme === 'dark' ? 'Light' : 'Dark';
+  el('theme-toggle').textContent = theme === 'dark' ? 'Chiaro' : 'Scuro';
 }

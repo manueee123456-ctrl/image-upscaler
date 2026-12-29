@@ -53,7 +53,7 @@ on(document, 'drop', (e) => e.preventDefault());
 
 async function acceptSingle(files: File[]): Promise<void> {
   const [file] = imageFiles(files);
-  if (!file) { setStatus('That file is not a supported image.', true); return; }
+  if (!file) { setStatus('Quel file non è una foto supportata.', true); return; }
   try {
     if (source) { URL.revokeObjectURL(source.url); source.bitmap.close(); }
     source = await loadSource(file);
@@ -108,13 +108,13 @@ function updateStats(): void {
 on(el('download-btn'), 'click', () => {
   if (!source || !result) return;
   downloadBlob(result.blob, outputName(source.file.name, controls.settings.format));
-  setStatus('Downloaded.');
+  setStatus('Foto scaricata.');
 });
 
 on(el('copy-btn'), 'click', () => {
   if (!result) return;
   copyImage(result.blob)
-    .then(() => setStatus('Copied to clipboard.'))
+    .then(() => setStatus('Copiata negli appunti.'))
     .catch((error: Error) => setStatus(error.message, true));
 });
 

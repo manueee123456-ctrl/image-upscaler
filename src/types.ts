@@ -10,6 +10,7 @@ export interface Settings {
   lockAspect: boolean;
   algorithm: Algorithm;
   resizePreset: ResizePreset;
+  enhance: number; // 0–100, auto "perfect image" pipeline
   denoise: number; // 0–100
   sharpen: number; // 0–100
   format: OutputFormat;

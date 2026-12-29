@@ -20,7 +20,12 @@ static web app and as a Windows desktop app.
 - **Lanczos-3** resampling (sharp), **bicubic** (fast), or **AI
   super-resolution** running locally via [UpscalerJS](https://upscalerjs.com)
   (TensorFlow.js; the model downloads once, images never leave the device)
+- **Auto-enhance ("Rendi perfetta")**: edge-aware smoothing removes JPEG
+  blocks, grain and stray pixels and unifies flat areas, then auto levels,
+  white balance, vibrance and clarity restore light, colour and detail
 - Optional denoise and sharpening after upscaling
+- Simple Italian UI: three one-tap actions (perfect / AI 4x / lightweight),
+  advanced options collapsed
 - Quick resize presets: Web, Social, 1080p, 4K
 
 ### Compression & conversion

@@ -11,6 +11,7 @@ export class Controls {
     this.bindScale();
     this.bindInputs();
     this.bindPresets();
+    this.bindQuickActions();
     this.sync();
   }
 
@@ -71,11 +72,12 @@ export class Controls {
     select('resize-preset', 'resizePreset');
     select('format', 'format');
 
-    const range = (id: string, key: 'denoise' | 'sharpen' | 'quality') =>
+    const range = (id: string, key: 'enhance' | 'denoise' | 'sharpen' | 'quality') =>
       on(el<HTMLInputElement>(id), 'input', (e) => {
         this.settings[key] = Number((e.target as HTMLInputElement).value);
         this.changed();
       });
+    range('enhance', 'enhance');
     range('denoise', 'denoise');
     range('sharpen', 'sharpen');
     range('quality', 'quality');
@@ -93,7 +95,7 @@ export class Controls {
   private bindPresets(): void {
     const selectEl = el<HTMLSelectElement>('preset-select');
     const rebuild = () => {
-      selectEl.innerHTML = '<option value="">Custom settings</option>';
+      selectEl.innerHTML = '<option value="">Impostazioni libere</option>';
       for (const name of Object.keys(BUILT_IN_PRESETS)) selectEl.add(new Option(name, `builtin:${name}`));
       for (const name of Object.keys(loadUserPresets())) selectEl.add(new Option(`${name} (saved)`, `user:${name}`));
     };
@@ -109,12 +111,34 @@ export class Controls {
       }
     });
     on(el('preset-save'), 'click', () => {
-      const name = prompt('Preset name:')?.trim();
+      const name = prompt('Nome del preset:')?.trim();
       if (!name) return;
       saveUserPreset(name, this.settings);
       rebuild();
       selectEl.value = `user:${name}`;
-      setStatus(`Preset "${name}" saved on this device.`);
+      setStatus(`Preset "${name}" salvato su questo dispositivo.`);
+    });
+  }
+
+  /** One-tap recipes for people who do not want to touch sliders. */
+  private bindQuickActions(): void {
+    const apply = (id: string, patch: Partial<Settings>) =>
+      on(el(id), 'click', () => {
+        this.settings = { ...this.settings, ...patch };
+        this.sync();
+        this.changed();
+      });
+    apply('action-perfect', {
+      scale: 2, algorithm: 'lanczos', enhance: 80, denoise: 20,
+      sharpen: 35, format: 'image/webp', quality: 90, targetKb: 0, resizePreset: 'none',
+    });
+    apply('action-big', {
+      scale: 4, algorithm: 'ai', enhance: 70, denoise: 15,
+      sharpen: 30, format: 'image/png', quality: 100, targetKb: 0, resizePreset: 'none',
+    });
+    apply('action-light', {
+      scale: 1, algorithm: 'lanczos', enhance: 55, denoise: 10,
+      sharpen: 20, format: 'image/webp', quality: 78, targetKb: 500, resizePreset: 'web',
     });
   }
 
@@ -124,6 +148,7 @@ export class Controls {
   }
 
   private syncLabels(): void {
+    el('enhance-val').textContent = String(this.settings.enhance);
     el('denoise-val').textContent = String(this.settings.denoise);
     el('sharpen-val').textContent = String(this.settings.sharpen);
     el('quality-val').textContent = String(this.settings.quality);
@@ -139,6 +164,7 @@ export class Controls {
     el<HTMLSelectElement>('algorithm').value = s.algorithm;
     el<HTMLSelectElement>('resize-preset').value = s.resizePreset;
     el<HTMLSelectElement>('format').value = s.format;
+    el<HTMLInputElement>('enhance').value = String(s.enhance);
     el<HTMLInputElement>('denoise').value = String(s.denoise);
     el<HTMLInputElement>('sharpen').value = String(s.sharpen);
     el<HTMLInputElement>('quality').value = String(s.quality);
