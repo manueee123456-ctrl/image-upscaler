@@ -129,16 +129,16 @@ export class Controls {
         this.changed();
       });
     apply('action-perfect', {
-      scale: 2, algorithm: 'lanczos', enhance: 80, denoise: 20,
-      sharpen: 35, format: 'image/webp', quality: 90, targetKb: 0, resizePreset: 'none',
+      scale: 2, algorithm: 'lanczos', enhance: 60, denoise: 8,
+      sharpen: 22, format: 'image/webp', quality: 90, targetKb: 0, resizePreset: 'none',
     });
     apply('action-big', {
-      scale: 4, algorithm: 'ai', enhance: 70, denoise: 15,
-      sharpen: 30, format: 'image/png', quality: 100, targetKb: 0, resizePreset: 'none',
+      scale: 4, algorithm: 'ai', enhance: 55, denoise: 8,
+      sharpen: 20, format: 'image/png', quality: 100, targetKb: 0, resizePreset: 'none',
     });
     apply('action-light', {
-      scale: 1, algorithm: 'lanczos', enhance: 55, denoise: 10,
-      sharpen: 20, format: 'image/webp', quality: 78, targetKb: 500, resizePreset: 'web',
+      scale: 1, algorithm: 'lanczos', enhance: 45, denoise: 5,
+      sharpen: 15, format: 'image/webp', quality: 78, targetKb: 500, resizePreset: 'web',
     });
   }
 

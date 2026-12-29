@@ -29,7 +29,7 @@ const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
 /** Separable bilateral filter: smooths flat areas, preserves edges. */
 async function bilateralSmooth(src: HTMLCanvasElement, k: number): Promise<HTMLCanvasElement> {
-  const passes = k > 0.66 ? 2 : 1;
+  const passes = k > 0.88 ? 2 : 1;
   let current = src;
   for (let p = 0; p < passes; p++) {
     current = await bilateralPass(current, true, k);
@@ -48,8 +48,8 @@ async function bilateralPass(
   const out = makeCanvas(w, h);
   const ctx = out.getContext('2d')!;
   const dst = ctx.createImageData(w, h);
-  const radius = k > 0.55 ? 3 : 2;
-  const sigmaColour = 24 + k * 58; // higher = stronger unification
+  const radius = k > 0.88 ? 3 : 2;
+  const sigmaColour = 13 + k * 24; // gentle: clean grain, keep fur/texture detail
   const spatial = Array.from({ length: radius * 2 + 1 }, (_, i) => Math.exp(-((i - radius) ** 2) / 4));
 
   for (let y = 0; y < h; y++) {
@@ -71,7 +71,7 @@ async function bilateralPass(
         weightSum += weight;
       }
       // Blend with the original so texture is cleaned, not erased.
-      const blend = Math.min(0.97, 0.4 + k * 0.62);
+      const blend = Math.min(0.8, 0.22 + k * 0.5);
       dst.data[o] = data.data[o] + (r / weightSum - data.data[o]) * blend;
       dst.data[o + 1] = data.data[o + 1] + (g / weightSum - data.data[o + 1]) * blend;
       dst.data[o + 2] = data.data[o + 2] + (b / weightSum - data.data[o + 2]) * blend;
@@ -105,17 +105,17 @@ function toneAndColour(src: HTMLCanvasElement, k: number): HTMLCanvasElement {
   const lut = [0, 1, 2].map((c) => {
     const lo = percentile(c, 0.004);
     const hi = Math.max(lo + 24, percentile(c, 0.996));
-    const wb = Math.min(1.18, Math.max(0.85, grey / (sums[c] / samples || 1)));
+    const wb = Math.min(1.08, Math.max(0.93, grey / (sums[c] / samples || 1)));
     const table = new Uint8ClampedArray(256);
     for (let v = 0; v < 256; v++) {
       const stretched = ((v - lo) / (hi - lo)) * 255;
-      const balanced = v * (1 + (wb - 1) * k * 0.7);
-      table[v] = v + (stretched * 0.65 + balanced * 0.35 - v) * k;
+      const balanced = v * (1 + (wb - 1) * k * 0.35);
+      table[v] = v + (stretched * 0.5 + balanced * 0.5 - v) * k * 0.55;
     }
     return table;
   });
 
-  const vibrance = 1 + k * 0.45;
+  const vibrance = 1 + k * 0.16;
   for (let i = 0; i < d.length; i += 4) {
     let r = lut[0][d[i]], g = lut[1][d[i + 1]], b = lut[2][d[i + 2]];
     const avg = (r + g + b) / 3;
@@ -140,7 +140,7 @@ function clarity(src: HTMLCanvasElement, k: number): HTMLCanvasElement {
   bCtx.drawImage(src, 0, 0);
   const base = src.getContext('2d')!.getImageData(0, 0, w, h);
   const blurData = bCtx.getImageData(0, 0, w, h).data;
-  const amount = k * 0.4;
+  const amount = k * 0.22;
   for (let i = 0; i < base.data.length; i += 4) {
     for (let c = 0; c < 3; c++) {
       base.data[i + c] += (base.data[i + c] - blurData[i + c]) * amount;
