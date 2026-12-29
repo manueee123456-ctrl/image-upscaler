@@ -17,6 +17,9 @@
         "nsis",
         "portable"
       ]
+    },
+    "directories": {
+      "output": "release"
     }
   },
   "dependencies": {
