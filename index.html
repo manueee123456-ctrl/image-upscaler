@@ -18,7 +18,6 @@
       <button id="theme-toggle" class="btn btn-ghost" type="button">Chiaro</button> <button id="download-btn" class="btn btn-primary" type="button" disabled>Scarica foto</button>
     </div>
   </header>
-
   <main class="workspace">
     <section class="stage-area">
       <!-- Single image -->
@@ -50,7 +49,6 @@
           </div>
         </div>
       </div>
-
       <!-- Batch -->
       <div id="panel-batch" class="panel">
         <div id="batch-drop" class="dropzone dropzone-small">
@@ -65,7 +63,6 @@
         <div class="progress" hidden id="batch-progress-wrap"><div id="batch-progress" class="progress-bar"></div></div>
         <ul id="batch-list" class="file-list"></ul>
       </div>
-
       <!-- PDF tools -->
       <div id="panel-pdf" class="panel">
         <div class="pdf-grid">
@@ -77,12 +74,8 @@
             </div>
             <ul id="pdf-list" class="file-list"></ul>
             <div class="field-row">
-              <label>Pagina
-                <select id="pdf-page-size"><option value="a4">A4</option><option value="fit">Adatta alla foto</option></select>
-              </label>
-              <label>Orientamento
-                <select id="pdf-orientation"><option value="auto">Automatico</option><option value="portrait">Verticale</option><option value="landscape">Orizzontale</option></select>
-              </label>
+              <label>Pagina <select id="pdf-page-size"><option value="a4">A4</option><option value="fit">Adatta alla foto</option></select></label>
+              <label>Orientamento <select id="pdf-orientation"><option value="auto">Automatico</option><option value="portrait">Verticale</option><option value="landscape">Orizzontale</option></select></label>
               <label>Margine (mm)
                 <input id="pdf-margin" type="number" min="0" max="40" value="10" />
               </label>
@@ -110,15 +103,13 @@
       </div>
       <p id="status" class="status mono" role="status" aria-live="polite"></p>
     </section>
-
-    <!-- Controls -->
     <aside class="sidebar">
       <section class="control-group">
         <h3>1 · Cosa vuoi fare?</h3>
         <div class="quick-actions">
           <button id="action-perfect" class="quick-action is-main" type="button">
             <strong>Rendi perfetta</strong>
-            <span>Pulisce pixel e artefatti, corregge luce e colori, ingrandisce 2×</span>
+            <span>L'AI ricostruisce i dettagli veri e ingrandisce 2×</span>
           </button>
           <button id="action-big" class="quick-action" type="button">
             <strong>Ingrandisci tanto (AI 4×)</strong>
@@ -172,7 +163,17 @@
               <option value="ai">AI super-risoluzione (locale)</option>
             </select>
           </label>
-          <p class="hint" id="ai-hint" hidden>L'AI gira sul tuo dispositivo. Il modello (~5 MB) si scarica una volta sola, le foto non escono mai da qui.</p>
+          <p class="hint" id="ai-hint" hidden>L'AI locale gira sul tuo dispositivo, le foto non escono mai da qui.</p>
+          <label class="field">Motore AI <select id="ai-engine">
+              <option value="local">Locale (gratis, sul dispositivo)</option>
+              <option value="gemini">Gemini (tua API key Google)</option>
+              <option value="remote">GPU remota (tuo Colab/server)</option>
+            </select>
+          </label>
+          <label class="field">API key Gemini (Google AI Studio) <input id="gemini-key" type="password" autocomplete="off" placeholder="Incolla la tua chiave" /></label>
+          <p class="hint">La chiave resta salvata solo in questo browser e va solo a Google. Con Gemini la foto viene inviata a Google.</p>
+          <label class="field">URL server GPU (Colab) <input id="remote-url" type="url" autocomplete="off" placeholder="https://….trycloudflare.com" /></label>
+          <p class="hint">GPU gratis: apri il notebook Colab nella cartella docs del repo (Tesla T4 16 GB), eseguilo e incolla qui l'URL che stampa.</p>
           <label class="field">Ridimensiona rapido
             <select id="resize-preset">
               <option value="none">Nessuno</option> <option value="web">Web · max 1920 px</option>

@@ -1,22 +1,40 @@
 import { makeCanvas } from './load';
 
 /**
- * AI super-resolution with UpscalerJS (TensorFlow.js).
- * The library + model are lazy-loaded only when AI mode is used,
- * and inference runs entirely on this device.
- * The default model upscales 2x per pass; 3x/4x chain passes
- * and the caller resizes to the exact target afterwards.
+ * Real AI detail reconstruction: ESRGAN-medium (UpscalerJS/TensorFlow.js).
+ * Unlike Lanczos/bicubic interpolation, the network synthesises plausible
+ * fur, texture and edge detail that is not in the source pixels.
+ * Library + model lazy-load only in AI mode; inference is 100% on-device.
+ * Native 2x and 4x models; other factors chain/resize afterwards.
  */
 type UpscalerInstance = {
-  upscale: (input: HTMLCanvasElement) => Promise<string>;
+  upscale: (
+    input: HTMLCanvasElement,
+    options?: { patchSize?: number; padding?: number },
+  ) => Promise<string>;
 };
 
-let instance: UpscalerInstance | null = null;
+const instances = new Map<number, UpscalerInstance>();
 
-async function getUpscaler(): Promise<UpscalerInstance> {
-  if (instance) return instance;
-  const { default: Upscaler } = await import('upscaler');
-  instance = new Upscaler() as unknown as UpscalerInstance;
+async function getUpscaler(scale: 2 | 4): Promise<UpscalerInstance> {
+  const cached = instances.get(scale);
+  if (cached) return cached;
+  const [{ default: Upscaler }, model] = await Promise.all([
+    import('upscaler'),
+    scale === 4
+      ? import('@upscalerjs/esrgan-medium/4x')
+      : import('@upscalerjs/esrgan-medium/2x'),
+  ]);
+  // Point the model at the weights bundled with the app (dist/models/),
+  // instead of resolving them from a CDN at runtime.
+  const definition = model.default as unknown as {
+    path?: string;
+    _internals?: unknown;
+  };
+  definition.path = new URL(`models/x${scale}/model.json`, document.baseURI).href;
+  delete definition._internals;
+  const instance = new Upscaler({ model: definition as never }) as unknown as UpscalerInstance;
+  instances.set(scale, instance);
   return instance;
 }
 
@@ -25,16 +43,15 @@ export async function upscaleAi(
   factor: number,
   onProgress?: (message: string) => void,
 ): Promise<HTMLCanvasElement> {
-  onProgress?.('Loading AI model (first time only)…');
-  const upscaler = await getUpscaler();
-  const passes = Math.max(1, Math.ceil(Math.log2(Math.max(2, factor))));
-  let current = source;
-  for (let pass = 1; pass <= passes; pass++) {
-    onProgress?.(`AI upscaling · pass ${pass}/${passes}…`);
-    const dataUrl = await upscaler.upscale(current);
-    current = await dataUrlToCanvas(dataUrl);
-  }
-  return current;
+  // One native ESRGAN pass: 4x model for big enlargements, else 2x.
+  const scale: 2 | 4 = factor > 2.5 ? 4 : 2;
+  onProgress?.('AI: carico il modello ESRGAN (solo la prima volta)…');
+  const upscaler = await getUpscaler(scale);
+  onProgress?.(`AI: ricostruisco i dettagli ${scale}×… può volerci un po'`);
+  // Patching keeps phone memory bounded on large photos.
+  const patchSize = 128; // tiled inference: bounded memory, GPU-friendly
+  const dataUrl = await upscaler.upscale(source, { patchSize, padding: 4 });
+  return dataUrlToCanvas(dataUrl);
 }
 
 function dataUrlToCanvas(dataUrl: string): Promise<HTMLCanvasElement> {
@@ -45,7 +62,7 @@ function dataUrlToCanvas(dataUrl: string): Promise<HTMLCanvasElement> {
       canvas.getContext('2d')!.drawImage(img, 0, 0);
       resolve(canvas);
     };
-    img.onerror = () => reject(new Error('AI model returned an unreadable image.'));
+    img.onerror = () => reject(new Error('Il modello AI ha restituito un\'immagine illeggibile.'));
     img.src = dataUrl;
   });
 }

@@ -25,12 +25,13 @@
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@upscalerjs/esrgan-medium": "1.0.0",
     "jszip": "3.10.2",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
     "upscaler": "1.0.0"
   },
-  "description": "Pixcale \u2014 privacy-first image upscaler, compressor and PDF tools. Web + Windows desktop, 100% local.",
+  "description": "Pixcale — privacy-first image upscaler, compressor and PDF tools. Web + Windows desktop, 100% local.",
   "devDependencies": {
     "@types/node": "26.6.12",
     "electron": "45.8.2",
@@ -50,5 +51,5 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
-  "version": "1.1.2"
+  "version": "1.2.0"
 }

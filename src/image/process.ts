@@ -4,6 +4,7 @@ import { resizeLanczos } from './lanczos';
 import { denoise, sharpen } from './filters';
 import { encode } from './encode';
 import { upscaleAi } from './ai';
+import { upscaleGemini, upscaleRemoteGpu } from './remoteAi';
 import { enhanceImage } from './enhance';
 
 const MAX_PIXELS = 80_000_000; // guard against accidental 16k x 16k canvases
@@ -51,7 +52,11 @@ export async function processImage(
   if (width !== canvas.width || height !== canvas.height) {
     if (s.algorithm === 'ai' && width > canvas.width) {
       const factor = width / canvas.width;
-      canvas = await upscaleAi(canvas, factor, onProgress);
+      canvas = s.aiEngine === 'gemini'
+        ? await upscaleGemini(canvas, factor, onProgress)
+        : s.aiEngine === 'remote'
+          ? await upscaleRemoteGpu(canvas, factor, onProgress)
+          : await upscaleAi(canvas, factor, onProgress);
       if (canvas.width !== width || canvas.height !== height) {
         canvas = await resizeLanczos(canvas, width, height);
       }

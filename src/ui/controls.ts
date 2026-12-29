@@ -1,6 +1,7 @@
 import { el, on, setStatus } from '../dom';
 import type { Settings } from '../types';
 import { BUILT_IN_PRESETS, DEFAULT_SETTINGS, loadUserPresets, saveUserPreset } from '../presets';
+import { GEMINI_KEY_STORAGE, REMOTE_URL_STORAGE } from '../image/remoteAi';
 
 /** Owns the sidebar: reads/writes Settings, notifies on every change. */
 export class Controls {
@@ -69,6 +70,14 @@ export class Controls {
         this.changed();
       });
     select('algorithm', 'algorithm');
+    select('ai-engine', 'aiEngine');
+    const stored = (id: string, storageKey: string) => {
+      const input = el<HTMLInputElement>(id);
+      input.value = localStorage.getItem(storageKey) ?? '';
+      on(input, 'input', () => localStorage.setItem(storageKey, input.value.trim()));
+    };
+    stored('gemini-key', GEMINI_KEY_STORAGE);
+    stored('remote-url', REMOTE_URL_STORAGE);
     select('resize-preset', 'resizePreset');
     select('format', 'format');
 
@@ -129,12 +138,12 @@ export class Controls {
         this.changed();
       });
     apply('action-perfect', {
-      scale: 2, algorithm: 'lanczos', enhance: 60, denoise: 8,
-      sharpen: 22, format: 'image/webp', quality: 90, targetKb: 0, resizePreset: 'none',
+      scale: 2, algorithm: 'ai', enhance: 35, denoise: 0,
+      sharpen: 10, format: 'image/webp', quality: 90, targetKb: 0, resizePreset: 'none',
     });
     apply('action-big', {
-      scale: 4, algorithm: 'ai', enhance: 55, denoise: 8,
-      sharpen: 20, format: 'image/png', quality: 100, targetKb: 0, resizePreset: 'none',
+      scale: 4, algorithm: 'ai', enhance: 35, denoise: 0,
+      sharpen: 10, format: 'image/png', quality: 100, targetKb: 0, resizePreset: 'none',
     });
     apply('action-light', {
       scale: 1, algorithm: 'lanczos', enhance: 45, denoise: 5,

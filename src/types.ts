@@ -1,4 +1,5 @@
 export type Algorithm = 'lanczos' | 'bicubic' | 'ai';
+export type AiEngine = 'local' | 'gemini' | 'remote';
 export type OutputFormat = 'image/webp' | 'image/avif' | 'image/jpeg' | 'image/png';
 export type ResizePreset = 'none' | 'web' | 'social' | '1080p' | '4k';
 export type PdfLevel = 'light' | 'balanced' | 'extreme';
@@ -9,6 +10,7 @@ export interface Settings {
   customHeight: number;
   lockAspect: boolean;
   algorithm: Algorithm;
+  aiEngine: AiEngine;
   resizePreset: ResizePreset;
   enhance: number; // 0–100, auto "perfect image" pipeline
   denoise: number; // 0–100

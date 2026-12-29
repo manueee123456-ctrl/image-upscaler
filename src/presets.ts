@@ -2,7 +2,7 @@ import type { Settings } from './types';
 
 export const DEFAULT_SETTINGS: Settings = {
   scale: 2, customWidth: 0, customHeight: 0, lockAspect: true,
-  algorithm: 'lanczos', resizePreset: 'none',
+  algorithm: 'lanczos', aiEngine: 'local', resizePreset: 'none',
   enhance: 50, denoise: 8, sharpen: 18,
   format: 'image/webp', quality: 82, targetKb: 0, stripExif: true,
 };
