@@ -10,8 +10,30 @@ import { makeCanvas } from './load';
  */
 export const GEMINI_KEY_STORAGE = 'pixcale-gemini-key';
 export const REMOTE_URL_STORAGE = 'pixcale-remote-gpu-url';
+export const PROVIDER_URL_STORAGE = 'pixcale-provider-url';
+export const PROVIDER_KEY_STORAGE = 'pixcale-provider-key';
+export const PROVIDER_MODEL_STORAGE = 'pixcale-provider-model';
+export const MCP_URL_STORAGE = 'pixcale-mcp-url';
+export const MCP_KEY_STORAGE = 'pixcale-mcp-key';
+export const MCP_TOOL_STORAGE = 'pixcale-mcp-tool';
 
-async function canvasToBase64(canvas: HTMLCanvasElement): Promise<string> {
+export const UPSCALE_PROMPT = (factor: number) =>
+  `Upscale this photo ${factor}x and reconstruct real fine detail ` +
+  '(fur, texture, edges). Keep subject, composition, colours and ' +
+  'lighting exactly identical. Photorealistic, no artistic changes.';
+
+export async function canvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG non riuscito'))), 'image/png'));
+}
+
+export async function base64ToCanvas(data: string, mime = 'image/png'): Promise<HTMLCanvasElement> {
+  const clean = data.replace(/^data:[^;]+;base64,/, '');
+  const bytes = Uint8Array.from(atob(clean), (c) => c.charCodeAt(0));
+  return blobToCanvas(new Blob([bytes], { type: mime }));
+}
+
+export async function canvasToBase64(canvas: HTMLCanvasElement): Promise<string> {
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG non riuscito'))), 'image/png'));
   const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -22,7 +44,7 @@ async function canvasToBase64(canvas: HTMLCanvasElement): Promise<string> {
   return btoa(binary);
 }
 
-async function blobToCanvas(blob: Blob): Promise<HTMLCanvasElement> {
+export async function blobToCanvas(blob: Blob): Promise<HTMLCanvasElement> {
   const bitmap = await createImageBitmap(blob);
   const canvas = makeCanvas(bitmap.width, bitmap.height);
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0);

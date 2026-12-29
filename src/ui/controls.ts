@@ -1,7 +1,10 @@
 import { el, on, setStatus } from '../dom';
 import type { Settings } from '../types';
 import { BUILT_IN_PRESETS, DEFAULT_SETTINGS, loadUserPresets, saveUserPreset } from '../presets';
-import { GEMINI_KEY_STORAGE, REMOTE_URL_STORAGE } from '../image/remoteAi';
+import {
+  GEMINI_KEY_STORAGE, MCP_KEY_STORAGE, MCP_TOOL_STORAGE, MCP_URL_STORAGE,
+  PROVIDER_KEY_STORAGE, PROVIDER_MODEL_STORAGE, PROVIDER_URL_STORAGE, REMOTE_URL_STORAGE,
+} from '../image/remoteAi';
 
 /** Owns the sidebar: reads/writes Settings, notifies on every change. */
 export class Controls {
@@ -79,6 +82,12 @@ export class Controls {
     };
     stored('gemini-key', GEMINI_KEY_STORAGE);
     stored('remote-url', REMOTE_URL_STORAGE);
+    stored('provider-url', PROVIDER_URL_STORAGE);
+    stored('provider-key', PROVIDER_KEY_STORAGE);
+    stored('provider-model', PROVIDER_MODEL_STORAGE);
+    stored('mcp-url', MCP_URL_STORAGE);
+    stored('mcp-key', MCP_KEY_STORAGE);
+    stored('mcp-tool', MCP_TOOL_STORAGE);
     select('resize-preset', 'resizePreset');
     select('format', 'format');
 

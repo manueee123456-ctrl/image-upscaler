@@ -1,5 +1,5 @@
 export type Algorithm = 'lanczos' | 'bicubic' | 'ai';
-export type AiEngine = 'local' | 'gemini' | 'remote';
+export type AiEngine = 'local' | 'huggingface' | 'gemini' | 'provider' | 'mcp' | 'remote';
 export type AiModel = 'general' | 'plus' | 'seedvr2' | 'diffuser';
 export type OutputFormat = 'image/webp' | 'image/avif' | 'image/jpeg' | 'image/png';
 export type ResizePreset = 'none' | 'web' | 'social' | '1080p' | '4k';

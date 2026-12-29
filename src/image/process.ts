@@ -5,6 +5,7 @@ import { denoise, sharpen } from './filters';
 import { encode } from './encode';
 import { upscaleAi } from './ai';
 import { upscaleGemini, upscaleRemoteGpu } from './remoteAi';
+import { upscaleHuggingFace, upscaleMcp, upscaleProvider } from './engines';
 import { enhanceImage } from './enhance';
 
 const MAX_PIXELS = 80_000_000; // guard against accidental 16k x 16k canvases
@@ -52,11 +53,17 @@ export async function processImage(
   if (width !== canvas.width || height !== canvas.height) {
     if (s.algorithm === 'ai' && width > canvas.width) {
       const factor = width / canvas.width;
-      canvas = s.aiEngine === 'gemini'
-        ? await upscaleGemini(canvas, factor, onProgress)
-        : s.aiEngine === 'remote'
-          ? await upscaleRemoteGpu(canvas, factor, s.aiModel, s.faceEnhance, onProgress)
-          : await upscaleAi(canvas, factor, onProgress);
+      canvas = s.aiEngine === 'huggingface'
+        ? await upscaleHuggingFace(canvas, factor, onProgress)
+        : s.aiEngine === 'gemini'
+          ? await upscaleGemini(canvas, factor, onProgress)
+          : s.aiEngine === 'provider'
+            ? await upscaleProvider(canvas, factor, onProgress)
+            : s.aiEngine === 'mcp'
+              ? await upscaleMcp(canvas, factor, onProgress)
+              : s.aiEngine === 'remote'
+                ? await upscaleRemoteGpu(canvas, factor, s.aiModel, s.faceEnhance, onProgress)
+                : await upscaleAi(canvas, factor, onProgress);
       if (canvas.width !== width || canvas.height !== height) {
         canvas = await resizeLanczos(canvas, width, height);
       }
