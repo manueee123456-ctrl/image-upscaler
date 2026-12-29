@@ -71,6 +71,7 @@ export class Controls {
       });
     select('algorithm', 'algorithm');
     select('ai-engine', 'aiEngine');
+    select('ai-model', 'aiModel');
     const stored = (id: string, storageKey: string) => {
       const input = el<HTMLInputElement>(id);
       input.value = localStorage.getItem(storageKey) ?? '';
@@ -93,6 +94,10 @@ export class Controls {
 
     on(el<HTMLInputElement>('target-kb'), 'input', (e) => {
       this.settings.targetKb = Number((e.target as HTMLInputElement).value) || 0;
+      this.changed();
+    });
+    on(el<HTMLInputElement>('face-enhance'), 'change', (e) => {
+      this.settings.faceEnhance = (e.target as HTMLInputElement).checked;
       this.changed();
     });
     on(el<HTMLInputElement>('strip-exif'), 'change', (e) => {

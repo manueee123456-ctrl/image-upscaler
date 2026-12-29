@@ -75,6 +75,8 @@ export async function upscaleGemini(
 export async function upscaleRemoteGpu(
   source: HTMLCanvasElement,
   factor: number,
+  model: string,
+  faceEnhance: boolean,
   onProgress?: (message: string) => void,
 ): Promise<HTMLCanvasElement> {
   const base = localStorage.getItem(REMOTE_URL_STORAGE)?.trim().replace(/\/$/, '');
@@ -85,7 +87,12 @@ export async function upscaleRemoteGpu(
   const form = new FormData();
   form.append('image', blob, 'photo.png');
   form.append('scale', String(Math.round(factor)));
+  form.append('model', model);
+  form.append('face_enhance', faceEnhance ? '1' : '0');
   const response = await fetch(`${base}/upscale`, { method: 'POST', body: form });
-  if (!response.ok) throw new Error(`Il server GPU ha risposto ${response.status}.`);
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new Error(`Il server GPU ha risposto ${response.status}. ${detail.slice(0, 200)}`);
+  }
   return blobToCanvas(await response.blob());
 }

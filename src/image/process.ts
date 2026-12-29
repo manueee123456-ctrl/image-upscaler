@@ -55,7 +55,7 @@ export async function processImage(
       canvas = s.aiEngine === 'gemini'
         ? await upscaleGemini(canvas, factor, onProgress)
         : s.aiEngine === 'remote'
-          ? await upscaleRemoteGpu(canvas, factor, onProgress)
+          ? await upscaleRemoteGpu(canvas, factor, s.aiModel, s.faceEnhance, onProgress)
           : await upscaleAi(canvas, factor, onProgress);
       if (canvas.width !== width || canvas.height !== height) {
         canvas = await resizeLanczos(canvas, width, height);
