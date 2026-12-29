@@ -1,0 +1,22 @@
+.batch-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.file-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.file-list li {
+  display: flex; align-items: center; gap: 12px; padding: 8px 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+}
+.file-list li.is-dragging { opacity: 0.45; }
+.file-list img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; flex: none; }
+.file-meta { flex: 1; min-width: 0; }
+.file-name { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-sub { color: var(--muted); }
+.file-list .remove { margin-left: auto; }
+.pdf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.pdf-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px;
+}
+.pdf-card .btn-primary { margin-top: 16px; }
+.pdf-card .field-row label { display: block; }
+.pdf-card .field-row select,
+.pdf-card .field-row input { margin-top: 5px; }
+@media (max-width: 1100px) { .pdf-grid { grid-template-columns: 1fr; } }

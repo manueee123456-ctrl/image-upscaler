@@ -1,0 +1,45 @@
+import JSZip from 'jszip';
+
+/** Download a blob in the browser / Electron renderer. */
+export function downloadBlob(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+export async function downloadZip(files: { name: string; blob: Blob }[], zipName: string): Promise<void> {
+  const zip = new JSZip();
+  for (const file of files) zip.file(file.name, file.blob);
+  downloadBlob(await zip.generateAsync({ type: 'blob' }), zipName);
+}
+
+/** Desktop only: write every file into a folder the user picks. */
+export async function saveToFolder(files: { name: string; blob: Blob }[]): Promise<string | null> {
+  if (!window.pixcaleDesktop) throw new Error('Folder export is available in the desktop app.');
+  const payload = await Promise.all(
+    files.map(async (f) => ({ name: f.name, data: await f.blob.arrayBuffer() })),
+  );
+  return window.pixcaleDesktop.saveToFolder(payload);
+}
+
+export const isDesktop = (): boolean => Boolean(window.pixcaleDesktop);
+
+/** Copy an image to the clipboard as PNG (the universally accepted type). */
+export async function copyImage(blob: Blob): Promise<void> {
+  const png = blob.type === 'image/png' ? blob : await toPng(blob);
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+}
+
+async function toPng(blob: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(blob);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Copy failed.'))), 'image/png'),
+  );
+}

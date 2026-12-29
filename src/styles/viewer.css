@@ -1,0 +1,45 @@
+.dropzone {
+  flex: 1; min-height: 320px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; text-align: center;
+  border: 1.5px dashed var(--border); border-radius: 14px; background: var(--surface);
+  padding: 32px; cursor: pointer;
+}
+.dropzone.is-dragging { border-color: var(--accent); background: var(--surface-2); }
+.dropzone-small { flex: none; min-height: 130px; padding: 20px; }
+.dropzone-title { font-size: 17px; font-weight: 600; margin: 0; }
+.dropzone-sub { color: var(--muted); margin: 0; }
+.dropzone-formats { color: var(--muted); margin: 14px 0 0; letter-spacing: 0.06em; }
+.viewer { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.viewer-stage {
+  flex: 1; min-height: 320px; position: relative; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 14px;
+  background:
+    repeating-conic-gradient(var(--surface-2) 0% 25%, var(--surface) 0% 50%)
+    0 0 / 24px 24px;
+  cursor: grab; touch-action: none;
+}
+.viewer-stage:active { cursor: grabbing; }
+.viewer-canvas { position: absolute; transform-origin: 0 0; }
+.viewer-canvas img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: fill; user-select: none; pointer-events: none;
+}
+#img-after { clip-path: inset(0 0 0 50%); }
+.split-handle {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+  background: var(--accent); transform: translateX(-1px); pointer-events: none;
+}
+.split-handle::after {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent); transform: translate(-50%, -50%);
+  box-shadow: inset 0 0 0 8px var(--surface);
+}
+.viewer-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 12px;
+}
+.viewer-bar input[type="range"] { flex: 1; min-width: 120px; }
+.viewer-spacer { flex: 1; }
+#zoom-label { min-width: 44px; text-align: center; }

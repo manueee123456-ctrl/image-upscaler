@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixcale — Image Upscaler &amp; Compressor</title>
+  <meta name="description" content="Upscale, compress and convert images and PDFs locally. Nothing is uploaded." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Pixcale</div>
+    <nav class="tabs" role="tablist" aria-label="Workspace">
+      <button class="tab is-active" data-tab="single" role="tab">Single image</button>
+      <button class="tab" data-tab="batch" role="tab">Batch</button>
+      <button class="tab" data-tab="pdf" role="tab">PDF tools</button>
+    </nav>
+    <div class="topbar-actions">
+      <span class="privacy-note">100% local · nothing is uploaded</span>
+      <button id="theme-toggle" class="btn btn-ghost" type="button">Light</button>
+      <button id="download-btn" class="btn btn-primary" type="button" disabled>Download</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-area">
+      <!-- Single image -->
+      <div id="panel-single" class="panel is-active">
+        <div id="dropzone" class="dropzone">
+          <p class="dropzone-title">Drop an image here</p>
+          <p class="dropzone-sub">or <button id="browse-btn" class="link-btn" type="button">browse files</button> · paste with Ctrl+V</p>
+          <p class="dropzone-formats mono">JPG · PNG · WebP · AVIF · GIF · BMP</p>
+        </div>
+        <div id="viewer" class="viewer" hidden>
+          <div id="viewer-stage" class="viewer-stage">
+            <div id="viewer-canvas" class="viewer-canvas">
+              <img id="img-before" alt="Original image" draggable="false" />
+              <img id="img-after" alt="Processed image" draggable="false" />
+              <div id="split-handle" class="split-handle" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="viewer-bar">
+            <span class="mono" id="stat-before">—</span>
+            <input id="split-range" type="range" min="0" max="100" value="50" aria-label="Before / after split" />
+            <span class="mono" id="stat-after">—</span>
+            <span id="stat-saved" class="badge mono" hidden></span>
+            <span class="viewer-spacer"></span>
+            <button id="zoom-out" class="btn btn-ghost btn-small" type="button" title="Zoom out (-)">−</button>
+            <span id="zoom-label" class="mono">Fit</span>
+            <button id="zoom-in" class="btn btn-ghost btn-small" type="button" title="Zoom in (+)">+</button>
+            <button id="zoom-fit" class="btn btn-ghost btn-small" type="button">Fit</button>
+            <button id="zoom-100" class="btn btn-ghost btn-small" type="button">100%</button>
+            <button id="copy-btn" class="btn btn-ghost btn-small" type="button">Copy</button>
+            <button id="replace-btn" class="btn btn-ghost btn-small" type="button">Replace</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Batch -->
+      <div id="panel-batch" class="panel">
+        <div id="batch-drop" class="dropzone dropzone-small">
+          <p class="dropzone-title">Drop multiple images</p>
+          <p class="dropzone-sub">Current sidebar settings apply to every file.</p>
+        </div>
+        <div class="batch-actions">
+          <button id="batch-run" class="btn btn-primary" type="button" disabled>Process all</button>
+          <button id="batch-zip" class="btn" type="button" disabled>Download ZIP</button>
+          <button id="batch-pdf" class="btn" type="button" disabled>Download PDF</button>
+          <button id="batch-folder" class="btn" type="button" hidden>Save to folder</button>
+          <span id="batch-status" class="mono muted"></span>
+        </div>
+        <div class="progress" hidden id="batch-progress-wrap"><div id="batch-progress" class="progress-bar"></div></div>
+        <ul id="batch-list" class="file-list"></ul>
+      </div>
+
+      <!-- PDF tools -->
+      <div id="panel-pdf" class="panel">
+        <div class="pdf-grid">
+          <section class="pdf-card">
+            <h2>Images to PDF</h2>
+            <div id="pdf-drop" class="dropzone dropzone-small">
+              <p class="dropzone-title">Drop images</p>
+              <p class="dropzone-sub">Drag rows to reorder pages.</p>
+            </div>
+            <ul id="pdf-list" class="file-list"></ul>
+            <div class="field-row">
+              <label>Page
+                <select id="pdf-page-size"><option value="a4">A4</option><option value="fit">Fit to image</option></select>
+              </label>
+              <label>Orientation
+                <select id="pdf-orientation"><option value="auto">Auto</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+              </label>
+              <label>Margin (mm)
+                <input id="pdf-margin" type="number" min="0" max="40" value="10" />
+              </label>
+            </div>
+            <button id="pdf-export" class="btn btn-primary" type="button" disabled>Export PDF</button>
+          </section>
+          <section class="pdf-card">
+            <h2>Compress PDF</h2>
+            <div id="pdfc-drop" class="dropzone dropzone-small">
+              <p class="dropzone-title">Drop a PDF</p>
+              <p class="dropzone-sub" id="pdfc-name">Processed locally, never uploaded.</p>
+            </div>
+            <fieldset class="segmented" id="pdfc-level">
+              <label><input type="radio" name="pdfc" value="light" /> Light</label>
+              <label><input type="radio" name="pdfc" value="balanced" checked /> Balanced</label>
+              <label><input type="radio" name="pdfc" value="extreme" /> Extreme</label>
+            </fieldset>
+            <p class="hint">Light keeps text and structure. Balanced / Extreme re-render pages as images (text is no longer selectable) for much smaller files.</p>
+            <div class="batch-actions">
+              <button id="pdfc-run" class="btn btn-primary" type="button" disabled>Compress</button>
+              <button id="pdfc-download" class="btn" type="button" disabled>Download</button>
+              <span id="pdfc-status" class="mono muted"></span>
+            </div>
+          </section>
+        </div>
+      </div>
+      <p id="status" class="status mono" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Controls -->
+    <aside class="sidebar">
+      <section class="control-group">
+        <h3>Preset</h3>
+        <div class="field-row">
+          <select id="preset-select" aria-label="Preset"></select>
+          <button id="preset-save" class="btn btn-small" type="button">Save</button>
+        </div>
+      </section>
+      <section class="control-group">
+        <h3>Upscale</h3>
+        <div class="segmented" id="scale-group">
+          <button type="button" data-scale="1">1×</button>
+          <button type="button" data-scale="2" class="is-active">2×</button>
+          <button type="button" data-scale="3">3×</button>
+          <button type="button" data-scale="4">4×</button>
+          <button type="button" data-scale="custom">Custom</button>
+        </div>
+        <div class="field-row" id="custom-size" hidden>
+          <label>W <input id="custom-w" type="number" min="1" max="16384" /></label>
+          <button id="lock-aspect" class="btn btn-small is-active" type="button" title="Lock aspect ratio">Lock</button>
+          <label>H <input id="custom-h" type="number" min="1" max="16384" /></label>
+        </div>
+        <label class="field">Algorithm
+          <select id="algorithm">
+            <option value="lanczos">Lanczos-3 (sharp)</option>
+            <option value="bicubic">Bicubic (fast)</option>
+            <option value="ai">AI super-resolution (local)</option>
+          </select>
+        </label>
+        <p class="hint" id="ai-hint" hidden>AI runs on your device. The model (~5 MB) downloads once, images never leave this machine.</p>
+        <label class="field">Quick resize
+          <select id="resize-preset">
+            <option value="none">None</option>
+            <option value="web">Web · max 1920 px</option>
+            <option value="social">Social · max 1080 px</option>
+            <option value="1080p">1080p · max 1920×1080</option>
+            <option value="4k">4K · max 3840×2160</option>
+          </select>
+        </label>
+      </section>
+      <section class="control-group">
+        <h3>Enhance</h3>
+        <label class="field">Denoise <span class="mono" id="denoise-val">0</span>
+          <input id="denoise" type="range" min="0" max="100" value="0" /></label>
+        <label class="field">Sharpen <span class="mono" id="sharpen-val">0</span>
+          <input id="sharpen" type="range" min="0" max="100" value="0" /></label>
+      </section>
+      <section class="control-group">
+        <h3>Output</h3>
+        <label class="field">Format
+          <select id="format">
+            <option value="image/webp">WebP</option>
+            <option value="image/avif">AVIF</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/png">PNG</option>
+          </select>
+        </label>
+        <label class="field">Quality <span class="mono" id="quality-val">82</span>
+          <input id="quality" type="range" min="1" max="100" value="82" /></label>
+        <label class="field">Target size (KB, 0 = off)
+          <input id="target-kb" type="number" min="0" max="51200" value="0" /></label>
+        <label class="check"><input id="strip-exif" type="checkbox" checked /> Strip EXIF metadata</label>
+        <p class="hint">Re-encoding always removes EXIF. Uncheck only matters at 1× with the same format, where the original file is kept untouched.</p>
+      </section>
+    </aside>
+  </main>
+  <input id="file-input" type="file" accept="image/*" hidden />
+  <input id="batch-input" type="file" accept="image/*" multiple hidden />
+  <input id="pdf-input" type="file" accept="image/*" multiple hidden />
+  <input id="pdfc-input" type="file" accept="application/pdf" hidden />
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

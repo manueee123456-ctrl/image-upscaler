@@ -1,35 +1,51 @@
 {
-  "name": "nextjs-postgresql-template",
-  "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+  "build": {
+    "appId": "app.pixcale.desktop",
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "oneClick": false
+    },
+    "productName": "Pixcale",
+    "win": {
+      "artifactName": "Pixcale-${version}-${arch}.${ext}",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
   },
   "dependencies": {
-    "@libsql/client": "^0.14.0",
-    "dotenv": "17.3.1",
-    "drizzle-orm": "0.45.2",
-    "jszip": "^3.10.2",
-    "next": "16.2.6",
-    "pg": "8.20.0",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "sharp": "^0.35.4"
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "jszip": "3.10.2",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "upscaler": "1.0.0"
   },
+  "description": "Pixcale — privacy-first image upscaler, compressor and PDF tools. Web + Windows desktop, 100% local.",
   "devDependencies": {
-    "@tailwindcss/postcss": "4.1.17",
-    "@types/node": "22.19.15",
-    "@types/pg": "8.18.0",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "drizzle-kit": "0.31.10",
-    "eslint": "9.39.4",
-    "eslint-config-next": "16.2.6",
-    "postcss": "8.5.8",
-    "tailwindcss": "4.1.17",
-    "typescript": "5.9.3"
-  }
+    "@types/node": "26.6.12",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "name": "pixcale",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "desktop": "npm run build && electron-builder --win",
+    "desktop:dev": "npm run build && electron .",
+    "dev": "vite",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "version": "1.0.0"
 }

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release/
+# Lockfile intentionally not committed: every dependency is pinned
+# to an exact version in package.json (keeps the repo readable).
+package-lock.json
+*.log
+.DS_Store

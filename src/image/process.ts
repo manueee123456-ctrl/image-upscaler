@@ -1,0 +1,85 @@
+import type { ProcessedImage, Settings, SourceImage } from '../types';
+import { bitmapToCanvas, makeCanvas } from './load';
+import { resizeLanczos } from './lanczos';
+import { denoise, sharpen } from './filters';
+import { encode } from './encode';
+import { upscaleAi } from './ai';
+
+const MAX_PIXELS = 80_000_000; // guard against accidental 16k x 16k canvases
+const PRESET_CAPS: Record<string, [number, number]> = {
+  web: [1920, 1920], social: [1080, 1080],
+  '1080p': [1920, 1080], '4k': [3840, 2160],
+};
+
+export function targetSize(srcW: number, srcH: number, s: Settings): { width: number; height: number } {
+  let width = s.scale === 'custom' ? (s.customWidth || srcW) : srcW * s.scale;
+  let height = s.scale === 'custom' ? (s.customHeight || srcH) : srcH * s.scale;
+  const cap = PRESET_CAPS[s.resizePreset];
+  if (cap) {
+    const ratio = Math.min(1, cap[0] / width, cap[1] / height);
+    width *= ratio;
+    height *= ratio;
+  }
+  width = Math.max(1, Math.round(width));
+  height = Math.max(1, Math.round(height));
+  if (width * height > MAX_PIXELS) {
+    throw new Error(`Output would be ${width}×${height}px — over the ${MAX_PIXELS / 1e6} MP safety limit.`);
+  }
+  return { width, height };
+}
+
+/** Full pipeline: resize/upscale -> denoise -> sharpen -> encode. */
+export async function processImage(
+  source: SourceImage,
+  s: Settings,
+  onProgress?: (message: string) => void,
+): Promise<ProcessedImage> {
+  const { width, height } = targetSize(source.bitmap.width, source.bitmap.height, s);
+  const untouched =
+    width === source.bitmap.width && height === source.bitmap.height &&
+    s.denoise === 0 && s.sharpen === 0 && s.targetKb === 0 &&
+    s.format === source.file.type;
+  if (untouched && !s.stripExif) {
+    return { blob: source.file, width, height, url: URL.createObjectURL(source.file) };
+  }
+
+  let canvas = bitmapToCanvas(source.bitmap);
+  if (width !== canvas.width || height !== canvas.height) {
+    if (s.algorithm === 'ai' && width > canvas.width) {
+      const factor = width / canvas.width;
+      canvas = await upscaleAi(canvas, factor, onProgress);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas = await resizeLanczos(canvas, width, height);
+      }
+    } else if (s.algorithm === 'lanczos') {
+      onProgress?.('Lanczos resampling…');
+      canvas = await resizeLanczos(canvas, width, height);
+    } else {
+      canvas = resizeBicubic(canvas, width, height);
+    }
+  }
+
+  canvas = sharpen(denoise(canvas, s.denoise), s.sharpen);
+  onProgress?.('Encoding…');
+  const { blob, width: outW, height: outH } = await encode(canvas, s.format, s.quality, s.targetKb);
+  return { blob, width: outW, height: outH, url: URL.createObjectURL(blob) };
+}
+
+/** Stepwise canvas scaling — smoother than one big jump. */
+function resizeBicubic(source: HTMLCanvasElement, width: number, height: number): HTMLCanvasElement {
+  let current = source;
+  while (current.width > width * 2 || current.height > height * 2) {
+    const step = makeCanvas(Math.max(width, current.width / 2), Math.max(height, current.height / 2));
+    const ctx = step.getContext('2d')!;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(current, 0, 0, step.width, step.height);
+    current = step;
+  }
+  const out = makeCanvas(width, height);
+  const ctx = out.getContext('2d')!;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(current, 0, 0, width, height);
+  return out;
+}
