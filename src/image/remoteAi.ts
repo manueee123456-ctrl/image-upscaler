@@ -16,6 +16,11 @@ export const PROVIDER_MODEL_STORAGE = 'pixcale-provider-model';
 export const MCP_URL_STORAGE = 'pixcale-mcp-url';
 export const MCP_KEY_STORAGE = 'pixcale-mcp-key';
 export const MCP_TOOL_STORAGE = 'pixcale-mcp-tool';
+export const HF_URL_STORAGE = 'pixcale-hf-url';
+export const HF_TOKEN_STORAGE = 'pixcale-hf-token';
+export const GEMINI_MODEL_STORAGE = 'pixcale-gemini-model';
+export const PROVIDER_PATH_STORAGE = 'pixcale-provider-path';
+export const REMOTE_TOKEN_STORAGE = 'pixcale-remote-token';
 
 export const UPSCALE_PROMPT = (factor: number) =>
   `Upscale this photo ${factor}x and reconstruct real fine detail ` +
@@ -60,7 +65,7 @@ export async function upscaleGemini(
   const key = localStorage.getItem(GEMINI_KEY_STORAGE)?.trim();
   if (!key) throw new Error('Inserisci prima la tua API key Gemini nelle Opzioni avanzate.');
   onProgress?.('Gemini: ricostruisco i dettagli…');
-  const model = 'gemini-2.5-flash-image';
+  const model = localStorage.getItem(GEMINI_MODEL_STORAGE)?.trim() || 'gemini-2.5-flash-image';
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
@@ -111,7 +116,11 @@ export async function upscaleRemoteGpu(
   form.append('scale', String(Math.round(factor)));
   form.append('model', model);
   form.append('face_enhance', faceEnhance ? '1' : '0');
-  const response = await fetch(`${base}/upscale`, { method: 'POST', body: form });
+  const token = localStorage.getItem(REMOTE_TOKEN_STORAGE)?.trim();
+  const response = await fetch(`${base}/upscale`, {
+    method: 'POST', body: form,
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
     throw new Error(`Il server GPU ha risposto ${response.status}. ${detail.slice(0, 200)}`);

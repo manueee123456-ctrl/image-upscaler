@@ -142,6 +142,50 @@
           <input id="quality" type="range" min="1" max="100" value="82" /></label>
         <label class="check"><input id="strip-exif" type="checkbox" checked /> Rimuovi dati privati (EXIF)</label>
       </section>
+      <section class="control-group">
+        <h3>4 · Motore AI e impostazioni</h3>
+        <label class="field">Motore AI <select id="ai-engine">
+            <option value="local">Locale (gratis, sul dispositivo)</option>
+            <option value="huggingface">Hugging Face gratis (GPU ZeroGPU, senza chiave)</option>
+            <option value="gemini">Gemini (tua API key Google)</option>
+            <option value="provider">Produttore API qualsiasi (endpoint + chiave)</option>
+            <option value="mcp">Server MCP (Codex/Claude/Gemini via MCP)</option>
+            <option value="remote">GPU remota (tuo Colab/server)</option>
+          </select>
+        </label>
+        <label class="field">Modello AI <select id="ai-model">
+            <option value="general">General (veloce, anche locale)</option>
+            <option value="plus">Plus (nitido, GPU remota)</option>
+            <option value="seedvr2">SeedVR2 (texture realistiche, GPU remota)</option>
+            <option value="diffuser">Diffuser (foto rovinate, GPU remota)</option>
+          </select></label>
+        <label class="check"><input id="face-enhance" type="checkbox" /> Migliora i volti (GPU remota)</label>
+        <h4>Locale</h4>
+        <p class="hint">Nessuna impostazione: ESRGAN gira sul dispositivo, le foto non escono mai da qui.</p>
+        <h4>Hugging Face gratis</h4>
+        <label class="field">URL Space <input id="hf-url" type="url" autocomplete="off" placeholder="https://sorabing-image-upscaler.hf.space" /></label>
+        <label class="field">Token Hugging Face (facoltativo) <input id="hf-token" type="password" autocomplete="off" placeholder="hf_… per la tua quota" /></label>
+        <p class="hint">Vuoto = Space pubblico Real-ESRGAN già pronto, quota GPU gratis giornaliera. Con il tuo token usi la quota del tuo account.</p>
+        <h4>Gemini</h4>
+        <label class="field">API key Gemini (Google AI Studio) <input id="gemini-key" type="password" autocomplete="off" placeholder="Incolla la tua chiave" /></label>
+        <label class="field">Modello Gemini <input id="gemini-model" type="text" autocomplete="off" placeholder="gemini-2.5-flash-image" /></label>
+        <p class="hint">La chiave resta salvata solo in questo browser e va solo a Google. La foto viene inviata a Google.</p>
+        <h4>Produttore API qualsiasi</h4>
+        <label class="field">Endpoint <input id="provider-url" type="url" autocomplete="off" placeholder="https://api.openai.com/v1" /></label>
+        <label class="field">API key <input id="provider-key" type="password" autocomplete="off" placeholder="Incolla la tua chiave" /></label>
+        <label class="field">Modello <input id="provider-model" type="text" autocomplete="off" placeholder="gpt-image-1" /></label>
+        <label class="field">Percorso <input id="provider-path" type="text" autocomplete="off" placeholder="/images/edits" /></label>
+        <p class="hint">Qualsiasi produttore compatibile OpenAI (OpenAI, OpenRouter, Together, Replicate proxy…): POST endpoint+percorso con foto e prompt. Chiave solo in questo browser.</p>
+        <h4>Server MCP</h4>
+        <label class="field">URL server MCP <input id="mcp-url" type="url" autocomplete="off" placeholder="https://tuo-server-mcp/mcp" /></label>
+        <label class="field">Chiave MCP (se serve) <input id="mcp-key" type="password" autocomplete="off" placeholder="Token Bearer, facoltativo" /></label>
+        <label class="field">Nome tool MCP <input id="mcp-tool" type="text" autocomplete="off" placeholder="enhance_image" /></label>
+        <p class="hint">Server MCP HTTP con un tool immagini (anche un tuo ponte verso Codex, Claude o Gemini): riceve image_base64, scale e prompt, restituisce l'immagine migliorata.</p>
+        <h4>GPU remota (Colab/server tuo)</h4>
+        <label class="field">URL server GPU <input id="remote-url" type="url" autocomplete="off" placeholder="https://….trycloudflare.com" /></label>
+        <label class="field">Token server (se serve) <input id="remote-token" type="password" autocomplete="off" placeholder="Token Bearer, facoltativo" /></label>
+        <p class="hint">GPU gratis: apri il notebook Colab nella cartella docs del repo (Tesla T4 16 GB), eseguilo e incolla qui l'URL che stampa.</p>
+      </section>
       <details class="advanced">
         <summary>Opzioni avanzate</summary>
         <section class="control-group">
@@ -162,29 +206,6 @@
             </select>
           </label>
           <p class="hint" id="ai-hint" hidden>L'AI locale gira sul tuo dispositivo, le foto non escono mai da qui.</p>
-          <label class="field">Motore AI <select id="ai-engine">
-              <option value="local">Locale (gratis, sul dispositivo)</option> <option value="huggingface">Hugging Face gratis (GPU ZeroGPU, senza chiave)</option>
-              <option value="gemini">Gemini (tua API key Google)</option> <option value="provider">Produttore API qualsiasi (endpoint + chiave)</option>
-              <option value="mcp">Server MCP (Codex/Claude/Gemini via MCP)</option> <option value="remote">GPU remota (tuo Colab/server)</option>
-            </select>
-          </label>
-          <label class="field">Modello AI <select id="ai-model">
-              <option value="general">General (veloce, anche locale)</option> <option value="plus">Plus (nitido, GPU remota)</option>
-              <option value="seedvr2">SeedVR2 (texture realistiche, GPU remota)</option> <option value="diffuser">Diffuser (foto rovinate, GPU remota)</option>
-            </select></label>
-          <label class="check"><input id="face-enhance" type="checkbox" /> Migliora i volti (GPU remota)</label>
-          <label class="field">API key Gemini (Google AI Studio) <input id="gemini-key" type="password" autocomplete="off" placeholder="Incolla la tua chiave" /></label>
-          <p class="hint">La chiave resta salvata solo in questo browser e va solo a Google. Con Gemini la foto viene inviata a Google.</p>
-          <label class="field">Endpoint produttore API <input id="provider-url" type="url" autocomplete="off" placeholder="https://api.openai.com/v1" /></label>
-          <label class="field">API key produttore <input id="provider-key" type="password" autocomplete="off" placeholder="Incolla la tua chiave" /></label>
-          <label class="field">Modello produttore <input id="provider-model" type="text" autocomplete="off" placeholder="gpt-image-1" /></label>
-          <p class="hint">Qualsiasi produttore compatibile OpenAI: Pixcale chiama POST /images/edits con foto e prompt di upscale. Chiave salvata solo in questo browser.</p>
-          <label class="field">URL server MCP <input id="mcp-url" type="url" autocomplete="off" placeholder="https://tuo-server-mcp/mcp" /></label>
-          <label class="field">Chiave MCP (se serve) <input id="mcp-key" type="password" autocomplete="off" placeholder="Token Bearer, facoltativo" /></label>
-          <label class="field">Nome tool MCP <input id="mcp-tool" type="text" autocomplete="off" placeholder="enhance_image" /></label>
-          <p class="hint">Collega un server MCP HTTP che espone un tool immagini (anche un tuo ponte verso Codex, Claude o Gemini): riceve image_base64, scale e prompt, deve restituire l'immagine migliorata.</p>
-          <label class="field">URL server GPU (Colab) <input id="remote-url" type="url" autocomplete="off" placeholder="https://….trycloudflare.com" /></label>
-          <p class="hint">GPU gratis: apri il notebook Colab nella cartella docs del repo (Tesla T4 16 GB), eseguilo e incolla qui l'URL che stampa.</p>
           <label class="field">Ridimensiona rapido <select id="resize-preset">
               <option value="none">Nessuno</option> <option value="web">Web · max 1920 px</option>
               <option value="social">Social · max 1080 px</option> <option value="1080p">1080p · max 1920×1080</option>

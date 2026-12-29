@@ -2,8 +2,10 @@ import { el, on, setStatus } from '../dom';
 import type { Settings } from '../types';
 import { BUILT_IN_PRESETS, DEFAULT_SETTINGS, loadUserPresets, saveUserPreset } from '../presets';
 import {
-  GEMINI_KEY_STORAGE, MCP_KEY_STORAGE, MCP_TOOL_STORAGE, MCP_URL_STORAGE,
-  PROVIDER_KEY_STORAGE, PROVIDER_MODEL_STORAGE, PROVIDER_URL_STORAGE, REMOTE_URL_STORAGE,
+  GEMINI_KEY_STORAGE, GEMINI_MODEL_STORAGE, HF_TOKEN_STORAGE, HF_URL_STORAGE,
+  MCP_KEY_STORAGE, MCP_TOOL_STORAGE, MCP_URL_STORAGE, PROVIDER_KEY_STORAGE,
+  PROVIDER_MODEL_STORAGE, PROVIDER_PATH_STORAGE, PROVIDER_URL_STORAGE,
+  REMOTE_TOKEN_STORAGE, REMOTE_URL_STORAGE,
 } from '../image/remoteAi';
 
 /** Owns the sidebar: reads/writes Settings, notifies on every change. */
@@ -88,6 +90,11 @@ export class Controls {
     stored('mcp-url', MCP_URL_STORAGE);
     stored('mcp-key', MCP_KEY_STORAGE);
     stored('mcp-tool', MCP_TOOL_STORAGE);
+    stored('hf-url', HF_URL_STORAGE);
+    stored('hf-token', HF_TOKEN_STORAGE);
+    stored('gemini-model', GEMINI_MODEL_STORAGE);
+    stored('provider-path', PROVIDER_PATH_STORAGE);
+    stored('remote-token', REMOTE_TOKEN_STORAGE);
     select('resize-preset', 'resizePreset');
     select('format', 'format');
 

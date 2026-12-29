@@ -1,7 +1,8 @@
 import {
   base64ToCanvas, blobToCanvas, canvasBlob, canvasToBase64,
   MCP_KEY_STORAGE, MCP_TOOL_STORAGE, MCP_URL_STORAGE,
-  PROVIDER_KEY_STORAGE, PROVIDER_MODEL_STORAGE, PROVIDER_URL_STORAGE,
+  HF_TOKEN_STORAGE, HF_URL_STORAGE, PROVIDER_KEY_STORAGE, PROVIDER_MODEL_STORAGE,
+  PROVIDER_PATH_STORAGE, PROVIDER_URL_STORAGE,
   UPSCALE_PROMPT,
 } from './remoteAi';
 
@@ -15,23 +16,26 @@ export async function upscaleHuggingFace(
   factor: number,
   onProgress?: (message: string) => void,
 ): Promise<HTMLCanvasElement> {
-  const base = 'https://sorabing-image-upscaler.hf.space';
+  const base = (localStorage.getItem(HF_URL_STORAGE)?.trim().replace(/\/$/, '') ||
+    'https://sorabing-image-upscaler.hf.space');
+  const hfToken = localStorage.getItem(HF_TOKEN_STORAGE)?.trim();
+  const auth = hfToken ? { Authorization: `Bearer ${hfToken}` } : undefined;
   onProgress?.('Hugging Face gratis: invio la foto alla GPU…');
   const form = new FormData();
   form.append('files', await canvasBlob(source), 'photo.png');
-  const uploaded = await fetch(`${base}/gradio_api/upload`, { method: 'POST', body: form });
+  const uploaded = await fetch(`${base}/gradio_api/upload`, { method: 'POST', body: form, headers: auth });
   if (!uploaded.ok) throw new Error(`Hugging Face ha risposto ${uploaded.status} all'upload.`);
   const [path] = await uploaded.json() as string[];
   const scale = factor > 2.5 ? 'x4' : 'x2';
   const call = await fetch(`${base}/gradio_api/call/upscale`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...auth },
     body: JSON.stringify({ data: [{ path, meta: { _type: 'gradio.FileData' } }, scale] }),
   });
   if (!call.ok) throw new Error(`Hugging Face ha risposto ${call.status}: quota gratis finita?`);
   const { event_id: eventId } = await call.json() as { event_id: string };
   onProgress?.('Hugging Face gratis: Real-ESRGAN sta ricostruendo…');
-  const stream = await fetch(`${base}/gradio_api/call/upscale/${eventId}`);
+  const stream = await fetch(`${base}/gradio_api/call/upscale/${eventId}`, { headers: auth });
   const text = await stream.text();
   const done = text.split('\n').filter((l) => l.startsWith('data:')).pop();
   if (!done || text.includes('event: error')) {
@@ -67,7 +71,8 @@ export async function upscaleProvider(
   form.append('image', await canvasBlob(source), 'photo.png');
   form.append('model', model);
   form.append('prompt', UPSCALE_PROMPT(Math.round(factor)));
-  const response = await fetch(`${base}/images/edits`, {
+  const path = localStorage.getItem(PROVIDER_PATH_STORAGE)?.trim() || '/images/edits';
+  const response = await fetch(`${base}${path.startsWith('/') ? path : `/${path}`}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}` },
     body: form,
