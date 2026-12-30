@@ -2,7 +2,7 @@ import type { SourceImage } from '../types';
 
 /** Decode a file once; EXIF orientation is applied by the browser. */
 export async function loadSource(file: File): Promise<SourceImage> {
-  if (!file.type.startsWith('image/')) throw new Error(`"${file.name}" is not an image.`);
+  if (!file.type.startsWith('image/')) throw new Error(`"${file.name}" non è una foto.`);
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   return { file, bitmap, url: URL.createObjectURL(file) };
 }

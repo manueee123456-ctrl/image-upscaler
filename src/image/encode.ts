@@ -4,7 +4,7 @@ import type { OutputFormat } from '../types';
 function toBlob(canvas: HTMLCanvasElement, format: string, quality: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Encoding failed.'))),
+      (blob) => (blob ? resolve(blob) : reject(new Error('Codifica fallita.'))),
       format,
       quality / 100,
     );
@@ -25,7 +25,7 @@ export async function encode(
   const flat = format === 'image/jpeg' ? flatten(canvas) : canvas;
   let blob = await toBlob(flat, format, quality);
   if (blob.type !== format) {
-    throw new Error(`${format.split('/')[1].toUpperCase()} encoding is not supported by this browser. Try WebP or JPEG.`);
+    throw new Error(`Questo browser non sa salvare in ${format.split('/')[1].toUpperCase()}. Prova WebP o JPEG.`);
   }
   if (targetKb <= 0 || blob.size <= targetKb * 1024) {
     return { blob, width: flat.width, height: flat.height };

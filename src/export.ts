@@ -18,7 +18,7 @@ export async function downloadZip(files: { name: string; blob: Blob }[], zipName
 
 /** Desktop only: write every file into a folder the user picks. */
 export async function saveToFolder(files: { name: string; blob: Blob }[]): Promise<string | null> {
-  if (!window.pixcaleDesktop) throw new Error('Folder export is available in the desktop app.');
+  if (!window.pixcaleDesktop) throw new Error('Salva in cartella è disponibile solo nell\'app desktop.');
   const payload = await Promise.all(
     files.map(async (f) => ({ name: f.name, data: await f.blob.arrayBuffer() })),
   );
@@ -40,6 +40,6 @@ async function toPng(blob: Blob): Promise<Blob> {
   canvas.height = bitmap.height;
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
   return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Copy failed.'))), 'image/png'),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Copia fallita.'))), 'image/png'),
   );
 }

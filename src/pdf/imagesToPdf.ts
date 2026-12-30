@@ -53,7 +53,7 @@ async function embed(doc: PDFDocument, file: File) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0);
   const blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Conversion failed.'))), 'image/jpeg', 0.92),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Conversione foto fallita.'))), 'image/jpeg', 0.92),
   );
   return doc.embedJpg(new Uint8Array(await blob.arrayBuffer()));
 }

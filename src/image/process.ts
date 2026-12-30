@@ -26,7 +26,7 @@ export function targetSize(srcW: number, srcH: number, s: Settings): { width: nu
   width = Math.max(1, Math.round(width));
   height = Math.max(1, Math.round(height));
   if (width * height > MAX_PIXELS) {
-    throw new Error(`Output would be ${width}×${height}px — over the ${MAX_PIXELS / 1e6} MP safety limit.`);
+    throw new Error(`Risultato ${width}×${height}px: oltre il limite di sicurezza di ${MAX_PIXELS / 1e6} MP. Riduci ingrandimento o misura.`);
   }
   return { width, height };
 }
@@ -68,7 +68,7 @@ export async function processImage(
         canvas = await resizeLanczos(canvas, width, height);
       }
     } else if (s.algorithm === 'lanczos') {
-      onProgress?.('Lanczos resampling…');
+      onProgress?.('Ridimensiono con Lanczos…');
       canvas = await resizeLanczos(canvas, width, height);
     } else {
       canvas = resizeBicubic(canvas, width, height);
@@ -76,7 +76,7 @@ export async function processImage(
   }
 
   canvas = sharpen(denoise(canvas, s.denoise), s.sharpen);
-  onProgress?.('Encoding…');
+  onProgress?.('Salvo la foto…');
   const { blob, width: outW, height: outH } = await encode(canvas, s.format, s.quality, s.targetKb);
   return { blob, width: outW, height: outH, url: URL.createObjectURL(blob) };
 }

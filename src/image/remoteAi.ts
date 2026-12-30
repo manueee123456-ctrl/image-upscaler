@@ -63,7 +63,7 @@ export async function upscaleGemini(
   onProgress?: (message: string) => void,
 ): Promise<HTMLCanvasElement> {
   const key = localStorage.getItem(GEMINI_KEY_STORAGE)?.trim();
-  if (!key) throw new Error('Inserisci prima la tua API key Gemini nelle Opzioni avanzate.');
+  if (!key) throw new Error('Inserisci prima la tua API key Gemini nella sezione 4 · Motore AI.');
   onProgress?.('Gemini: ricostruisco i dettagli…');
   const model = localStorage.getItem(GEMINI_MODEL_STORAGE)?.trim() || 'gemini-2.5-flash-image';
   const response = await fetch(
@@ -107,7 +107,7 @@ export async function upscaleRemoteGpu(
   onProgress?: (message: string) => void,
 ): Promise<HTMLCanvasElement> {
   const base = localStorage.getItem(REMOTE_URL_STORAGE)?.trim().replace(/\/$/, '');
-  if (!base) throw new Error('Inserisci prima l\'URL del tuo server GPU nelle Opzioni avanzate.');
+  if (!base) throw new Error('Inserisci prima l\'URL del tuo server GPU nella sezione 4 · Motore AI.');
   onProgress?.('GPU remota: invio la foto e ricostruisco i dettagli…');
   const blob = await new Promise<Blob>((resolve, reject) =>
     source.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG non riuscito'))), 'image/png'));

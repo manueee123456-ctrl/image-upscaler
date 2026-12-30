@@ -31,6 +31,14 @@ export function wireDropzone(
   input: HTMLInputElement,
   accept: (files: File[]) => void,
 ): void {
+  zone.tabIndex = 0;
+  zone.setAttribute('role', 'button');
+  on(zone, 'keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if ((e.target as HTMLElement).closest('button, a, input, select')) return;
+    e.preventDefault();
+    input.click();
+  });
   on(zone, 'click', (e) => {
     if ((e.target as HTMLElement).closest('button, a, input, select')) return;
     input.click();

@@ -22,7 +22,7 @@ export class Batch {
 
   add(files: File[]): void {
     const images = imageFiles(files);
-    if (!images.length) { setStatus('No image files found.', true); return; }
+    if (!images.length) { setStatus('Nessuna foto trovata in quei file.', true); return; }
     for (const file of images) this.items.push({ file, thumb: URL.createObjectURL(file) });
     this.render();
   }
@@ -58,7 +58,7 @@ export class Batch {
 
     wrap.hidden = true;
     el('batch-status').textContent =
-      `${formatBytes(savedBefore)} → ${formatBytes(savedAfter)} (${savingPercent(savedBefore, savedAfter)}% saved)`;
+      `${formatBytes(savedBefore)} → ${formatBytes(savedAfter)} (${savingPercent(savedBefore, savedAfter)}% risparmiato)`;
     this.render();
   }
 
@@ -68,21 +68,29 @@ export class Batch {
   }
 
   private async exportZip(): Promise<void> {
-    await downloadZip(this.outputs(), 'pixcale-batch.zip');
-    setStatus('ZIP downloaded.');
+    try {
+      await downloadZip(this.outputs(), 'pixcale-batch.zip');
+      setStatus('ZIP scaricato.');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error), true);
+    }
   }
 
   private async exportPdf(): Promise<void> {
     const files = this.done().map((i) => new File([i.result!.blob], i.file.name, { type: i.result!.blob.type }));
-    const pdf = await imagesToPdf(files, { pageSize: 'a4', orientation: 'auto', marginMm: 10 });
-    downloadBlob(pdf, 'pixcale-batch.pdf');
-    setStatus('PDF downloaded.');
+    try {
+      const pdf = await imagesToPdf(files, { pageSize: 'a4', orientation: 'auto', marginMm: 10 });
+      downloadBlob(pdf, 'pixcale-batch.pdf');
+      setStatus('PDF scaricato.');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error), true);
+    }
   }
 
   private async exportFolder(): Promise<void> {
     try {
       const folder = await saveToFolder(this.outputs());
-      if (folder) setStatus(`Saved to ${folder}`);
+      if (folder) setStatus(`Salvato in ${folder}`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error), true);
     }
@@ -100,12 +108,13 @@ export class Batch {
           : formatBytes(item.file.size);
       li.innerHTML = `<img alt="" /><div class="file-meta">
         <div class="file-name"></div><div class="file-sub mono"></div></div>
-        <button class="btn btn-ghost btn-small remove" type="button">Remove</button>`;
+        <button class="btn btn-ghost btn-small remove" type="button">Rimuovi</button>`;
       li.querySelector('img')!.src = item.thumb;
       li.querySelector('.file-name')!.textContent = item.file.name;
       li.querySelector('.file-sub')!.textContent = sub;
       li.querySelector('.remove')!.addEventListener('click', () => {
         URL.revokeObjectURL(item.thumb);
+        if (item.result) URL.revokeObjectURL(item.result.url);
         this.items.splice(index, 1);
         this.render();
       });

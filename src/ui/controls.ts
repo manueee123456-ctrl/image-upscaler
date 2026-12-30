@@ -82,19 +82,15 @@ export class Controls {
       input.value = localStorage.getItem(storageKey) ?? '';
       on(input, 'input', () => localStorage.setItem(storageKey, input.value.trim()));
     };
-    stored('gemini-key', GEMINI_KEY_STORAGE);
-    stored('remote-url', REMOTE_URL_STORAGE);
-    stored('provider-url', PROVIDER_URL_STORAGE);
-    stored('provider-key', PROVIDER_KEY_STORAGE);
-    stored('provider-model', PROVIDER_MODEL_STORAGE);
-    stored('mcp-url', MCP_URL_STORAGE);
-    stored('mcp-key', MCP_KEY_STORAGE);
-    stored('mcp-tool', MCP_TOOL_STORAGE);
-    stored('hf-url', HF_URL_STORAGE);
-    stored('hf-token', HF_TOKEN_STORAGE);
-    stored('gemini-model', GEMINI_MODEL_STORAGE);
-    stored('provider-path', PROVIDER_PATH_STORAGE);
-    stored('remote-token', REMOTE_TOKEN_STORAGE);
+    const storedFields: [string, string][] = [
+      ['gemini-key', GEMINI_KEY_STORAGE], ['gemini-model', GEMINI_MODEL_STORAGE],
+      ['remote-url', REMOTE_URL_STORAGE], ['remote-token', REMOTE_TOKEN_STORAGE],
+      ['provider-url', PROVIDER_URL_STORAGE], ['provider-key', PROVIDER_KEY_STORAGE],
+      ['provider-model', PROVIDER_MODEL_STORAGE], ['provider-path', PROVIDER_PATH_STORAGE],
+      ['mcp-url', MCP_URL_STORAGE], ['mcp-key', MCP_KEY_STORAGE], ['mcp-tool', MCP_TOOL_STORAGE],
+      ['hf-url', HF_URL_STORAGE], ['hf-token', HF_TOKEN_STORAGE],
+    ];
+    for (const [id, key] of storedFields) stored(id, key);
     select('resize-preset', 'resizePreset');
     select('format', 'format');
 
@@ -127,7 +123,7 @@ export class Controls {
     const rebuild = () => {
       selectEl.innerHTML = '<option value="">Impostazioni libere</option>';
       for (const name of Object.keys(BUILT_IN_PRESETS)) selectEl.add(new Option(name, `builtin:${name}`));
-      for (const name of Object.keys(loadUserPresets())) selectEl.add(new Option(`${name} (saved)`, `user:${name}`));
+      for (const name of Object.keys(loadUserPresets())) selectEl.add(new Option(`${name} (salvato)`, `user:${name}`));
     };
     rebuild();
     on(selectEl, 'change', () => {
@@ -192,6 +188,9 @@ export class Controls {
     el('custom-size').hidden = s.scale !== 'custom';
     el('lock-aspect').classList.toggle('is-active', s.lockAspect);
     el<HTMLSelectElement>('algorithm').value = s.algorithm;
+    el<HTMLSelectElement>('ai-engine').value = s.aiEngine;
+    el<HTMLSelectElement>('ai-model').value = s.aiModel;
+    el<HTMLInputElement>('face-enhance').checked = s.faceEnhance;
     el<HTMLSelectElement>('resize-preset').value = s.resizePreset;
     el<HTMLSelectElement>('format').value = s.format;
     el<HTMLInputElement>('enhance').value = String(s.enhance);

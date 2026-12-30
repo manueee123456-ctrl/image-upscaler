@@ -46,7 +46,7 @@ async function compressByRendering(
   const scale = dpi / 72;
 
   for (let pageNo = 1; pageNo <= source.numPages; pageNo++) {
-    onProgress?.(`Compressing page ${pageNo}/${source.numPages}…`);
+    onProgress?.(`Comprimo pagina ${pageNo}/${source.numPages}…`);
     const page = await source.getPage(pageNo);
     const viewport = page.getViewport({ scale });
     const canvas = document.createElement('canvas');
@@ -58,7 +58,7 @@ async function compressByRendering(
     await page.render({ canvas, canvasContext: ctx, viewport }).promise;
 
     const jpeg = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Page render failed.'))), 'image/jpeg', quality),
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Pagina PDF non leggibile.'))), 'image/jpeg', quality),
     );
     const image = await doc.embedJpg(new Uint8Array(await jpeg.arrayBuffer()));
     const [w, h] = [viewport.width / scale, viewport.height / scale];

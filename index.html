@@ -10,8 +10,8 @@
   <header class="topbar">
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Pixcale</div>
     <nav class="tabs" role="tablist" aria-label="Workspace">
-      <button class="tab is-active" data-tab="single" role="tab">Foto</button> <button class="tab" data-tab="batch" role="tab">Tante foto</button>
-      <button class="tab" data-tab="pdf" role="tab">PDF</button>
+      <button class="tab is-active" data-tab="single" role="tab" aria-selected="true">Foto</button> <button class="tab" data-tab="batch" role="tab" aria-selected="false">Tante foto</button>
+      <button class="tab" data-tab="pdf" role="tab" aria-selected="false">PDF</button>
     </nav>
     <div class="topbar-actions">
       <span class="privacy-note">100% sul tuo dispositivo</span>
@@ -22,7 +22,7 @@
     <section class="stage-area">
       <!-- Single image -->
       <div id="panel-single" class="panel is-active">
-        <div id="dropzone" class="dropzone">
+        <div id="dropzone" class="dropzone" aria-label="Scegli una foto">
           <p class="dropzone-title">Trascina qui la foto</p>
           <p class="dropzone-sub">oppure <button id="browse-btn" class="link-btn" type="button">scegli dal dispositivo</button> · incolla con Ctrl+V</p>
           <p class="dropzone-formats mono">JPG · PNG · WebP · AVIF · GIF · BMP</p>
@@ -30,20 +30,20 @@
         <div id="viewer" class="viewer" hidden>
           <div id="viewer-stage" class="viewer-stage">
             <div id="viewer-canvas" class="viewer-canvas">
-              <img id="img-before" alt="Original image" draggable="false" />
-              <img id="img-after" alt="Processed image" draggable="false" />
+              <img id="img-before" alt="Foto originale" draggable="false" />
+              <img id="img-after" alt="Foto migliorata" draggable="false" />
               <div id="split-handle" class="split-handle" aria-hidden="true"></div>
             </div>
           </div>
           <div class="viewer-bar">
             <span class="mono" id="stat-before">—</span>
-            <input id="split-range" type="range" min="0" max="100" value="50" aria-label="Before / after split" />
+            <input id="split-range" type="range" min="0" max="100" value="50" aria-label="Confronto prima e dopo" />
             <span class="mono" id="stat-after">—</span>
             <span id="stat-saved" class="badge mono" hidden></span>
             <span class="viewer-spacer"></span>
-            <button id="zoom-out" class="btn btn-ghost btn-small" type="button" title="Zoom out (-)">−</button>
+            <button id="zoom-out" class="btn btn-ghost btn-small" type="button" title="Riduci zoom (-)">−</button>
             <span id="zoom-label" class="mono">Fit</span>
-            <button id="zoom-in" class="btn btn-ghost btn-small" type="button" title="Zoom in (+)">+</button> <button id="zoom-fit" class="btn btn-ghost btn-small" type="button">Adatta</button>
+            <button id="zoom-in" class="btn btn-ghost btn-small" type="button" title="Aumenta zoom (+)">+</button> <button id="zoom-fit" class="btn btn-ghost btn-small" type="button">Adatta</button>
             <button id="zoom-100" class="btn btn-ghost btn-small" type="button">100%</button> <button id="copy-btn" class="btn btn-ghost btn-small" type="button">Copia</button>
             <button id="replace-btn" class="btn btn-ghost btn-small" type="button">Cambia foto</button>
           </div>
@@ -51,7 +51,7 @@
       </div>
       <!-- Batch -->
       <div id="panel-batch" class="panel">
-        <div id="batch-drop" class="dropzone dropzone-small">
+        <div id="batch-drop" class="dropzone dropzone-small" aria-label="Scegli le foto">
           <p class="dropzone-title">Trascina qui le foto</p>
           <p class="dropzone-sub">Le impostazioni a destra valgono per tutte.</p>
         </div>
@@ -68,7 +68,7 @@
         <div class="pdf-grid">
           <section class="pdf-card">
             <h2>Foto in PDF</h2>
-            <div id="pdf-drop" class="dropzone dropzone-small">
+            <div id="pdf-drop" class="dropzone dropzone-small" aria-label="Scegli le foto per il PDF">
               <p class="dropzone-title">Trascina le foto</p>
               <p class="dropzone-sub">Trascina le righe per riordinare le pagine.</p>
             </div>
@@ -84,7 +84,7 @@
           </section>
           <section class="pdf-card">
             <h2>Comprimi PDF</h2>
-            <div id="pdfc-drop" class="dropzone dropzone-small">
+            <div id="pdfc-drop" class="dropzone dropzone-small" aria-label="Scegli un PDF da comprimere">
               <p class="dropzone-title">Trascina un PDF</p>
               <p class="dropzone-sub" id="pdfc-name">Elaborato sul tuo dispositivo, mai caricato online.</p>
             </div>
@@ -95,7 +95,7 @@
             </fieldset>
             <p class="hint">Leggera mantiene il testo. Bilanciata e Massima rendono il file molto più piccolo, ma il testo non sarà più selezionabile.</p>
             <div class="batch-actions">
-              <button id="pdfc-run" class="btn btn-primary" type="button" disabled>Compress</button> <button id="pdfc-download" class="btn" type="button" disabled>Scarica foto</button>
+              <button id="pdfc-run" class="btn btn-primary" type="button" disabled>Comprimi</button> <button id="pdfc-download" class="btn" type="button" disabled>Scarica PDF</button>
               <span id="pdfc-status" class="mono muted"></span>
             </div>
           </section>
@@ -123,13 +123,13 @@
       </section>
       <section class="control-group">
         <h3>2 · Migliora la foto</h3>
-        <label class="field field-big">Miglioramento automatico <span class="mono" id="enhance-val">65</span>
-          <input id="enhance" type="range" min="0" max="100" value="65" /></label>
+        <label class="field field-big">Miglioramento automatico <span class="mono" id="enhance-val">50</span>
+          <input id="enhance" type="range" min="0" max="100" value="50" /></label>
         <p class="hint">Toglie pixel brutti, blocchi JPEG e grana unificando le zone piatte, poi sistema luce, colori e dettaglio. 0 = foto originale intatta.</p>
-        <label class="field">Pulizia grana <span class="mono" id="denoise-val">15</span>
-          <input id="denoise" type="range" min="0" max="100" value="15" /></label>
-        <label class="field">Nitidezza <span class="mono" id="sharpen-val">25</span>
-          <input id="sharpen" type="range" min="0" max="100" value="25" /></label>
+        <label class="field">Pulizia grana <span class="mono" id="denoise-val">8</span>
+          <input id="denoise" type="range" min="0" max="100" value="8" /></label>
+        <label class="field">Nitidezza <span class="mono" id="sharpen-val">18</span>
+          <input id="sharpen" type="range" min="0" max="100" value="18" /></label>
       </section>
       <section class="control-group">
         <h3>3 · Salva come</h3>

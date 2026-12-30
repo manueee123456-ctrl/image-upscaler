@@ -25,7 +25,7 @@ export class PdfTools {
 
   private addPages(files: File[]): void {
     const images = imageFiles(files);
-    if (!images.length) { setStatus('No image files found.', true); return; }
+    if (!images.length) { setStatus('Nessuna foto trovata in quei file.', true); return; }
     for (const file of images) this.pages.push({ file, thumb: URL.createObjectURL(file) });
     this.renderPages();
   }
@@ -39,7 +39,7 @@ export class PdfTools {
       li.innerHTML = `<span class="mono muted">${index + 1}</span><img alt="" />
         <div class="file-meta"><div class="file-name"></div>
         <div class="file-sub mono">${formatBytes(page.file.size)}</div></div>
-        <button class="btn btn-ghost btn-small remove" type="button">Remove</button>`;
+        <button class="btn btn-ghost btn-small remove" type="button">Rimuovi</button>`;
       li.querySelector('img')!.src = page.thumb;
       li.querySelector('.file-name')!.textContent = page.file.name;
       li.querySelector('.remove')!.addEventListener('click', () => {
@@ -68,14 +68,14 @@ export class PdfTools {
 
   private async exportPdf(): Promise<void> {
     try {
-      setStatus('Building PDF…');
+      setStatus('Creo il PDF…');
       const pdf = await imagesToPdf(this.pages.map((p) => p.file), {
         pageSize: el<HTMLSelectElement>('pdf-page-size').value as 'a4' | 'fit',
         orientation: el<HTMLSelectElement>('pdf-orientation').value as 'auto' | 'portrait' | 'landscape',
         marginMm: Number(el<HTMLInputElement>('pdf-margin').value) || 0,
       });
       downloadBlob(pdf, 'pixcale-images.pdf');
-      setStatus(`PDF ready · ${formatBytes(pdf.size)}`);
+      setStatus(`PDF pronto · ${formatBytes(pdf.size)}`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error), true);
     }
@@ -83,7 +83,7 @@ export class PdfTools {
 
   private setPdf(files: File[]): void {
     const pdf = files.find((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
-    if (!pdf) { setStatus('Drop a PDF file.', true); return; }
+    if (!pdf) { setStatus('Trascina un file PDF.', true); return; }
     this.pdfFile = pdf;
     this.compressed = null;
     el('pdfc-name').textContent = `${pdf.name} · ${formatBytes(pdf.size)}`;
@@ -101,10 +101,10 @@ export class PdfTools {
       this.compressed = await compressPdf(this.pdfFile, level, (msg) => { status.textContent = msg; });
       const saved = savingPercent(this.pdfFile.size, this.compressed.size);
       status.textContent =
-        `${formatBytes(this.pdfFile.size)} → ${formatBytes(this.compressed.size)} (${saved}% saved)`;
+        `${formatBytes(this.pdfFile.size)} → ${formatBytes(this.compressed.size)} (${saved}% risparmiato)`;
       el<HTMLButtonElement>('pdfc-download').disabled = false;
       if (this.compressed.size >= this.pdfFile.size) {
-        setStatus('This PDF is already well optimized — try a stronger level.', true);
+        setStatus('Questo PDF è già ben ottimizzato: prova un livello più forte.', true);
       }
     } catch (error) {
       status.textContent = '';

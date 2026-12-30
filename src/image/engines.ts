@@ -64,7 +64,7 @@ export async function upscaleProvider(
   const key = localStorage.getItem(PROVIDER_KEY_STORAGE)?.trim();
   const model = localStorage.getItem(PROVIDER_MODEL_STORAGE)?.trim();
   if (!base || !key || !model) {
-    throw new Error('Inserisci endpoint, API key e modello del produttore nelle Opzioni avanzate.');
+    throw new Error('Inserisci endpoint, API key e modello del produttore nella sezione 4 · Motore AI.');
   }
   onProgress?.('Produttore API: invio la foto e ricostruisco i dettagli…');
   const form = new FormData();
@@ -107,7 +107,7 @@ export async function upscaleMcp(
   const url = localStorage.getItem(MCP_URL_STORAGE)?.trim();
   const key = localStorage.getItem(MCP_KEY_STORAGE)?.trim();
   const tool = localStorage.getItem(MCP_TOOL_STORAGE)?.trim() || 'enhance_image';
-  if (!url) throw new Error('Inserisci prima l\'URL del server MCP nelle Opzioni avanzate.');
+  if (!url) throw new Error('Inserisci prima l\'URL del server MCP nella sezione 4 · Motore AI.');
   onProgress?.('MCP: chiamo il tool di miglioramento immagine…');
   const response = await fetch(url, {
     method: 'POST',

@@ -32,7 +32,10 @@ new PdfTools();
 // Tabs
 document.querySelectorAll<HTMLButtonElement>('.tab').forEach((tab) => {
   on(tab, 'click', () => {
-    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('is-active', t === tab));
+    document.querySelectorAll('.tab').forEach((t) => {
+      t.classList.toggle('is-active', t === tab);
+      t.setAttribute('aria-selected', String(t === tab));
+    });
     document.querySelectorAll('.panel').forEach((panel) => {
       panel.classList.toggle('is-active', panel.id === `panel-${tab.dataset.tab}`);
     });
