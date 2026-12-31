@@ -25,7 +25,14 @@ static web app and as a Windows desktop app.
   white balance, vibrance and clarity restore light, colour and detail
 - Optional denoise and sharpening after upscaling
 - Simple Italian UI: three one-tap actions (perfect / AI 4x / lightweight),
-  advanced options collapsed
+  with every option and setting visible in the sidebar
+- **Six AI engines, all with settings**: local ESRGAN (bundled weights,
+  offline), free Hugging Face ZeroGPU Space, Gemini with your own API key,
+  any OpenAI-compatible provider (endpoint + key + model), any HTTP MCP
+  server exposing an image tool, and your own remote GPU (free Colab T4
+  notebook in `docs/`, plus ready-to-publish Hugging Face Spaces in
+  `hf-spaces/`). Model picker: General / Plus / SeedVR2 / Diffuser,
+  with optional face enhancement on the remote GPU
 - Quick resize presets: Web, Social, 1080p, 4K
 
 ### Compression & conversion
