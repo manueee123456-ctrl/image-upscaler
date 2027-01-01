@@ -10,9 +10,24 @@ export function downloadBlob(blob: Blob, name: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+/** Same-named outputs (IMG_1.jpg from two folders) must not overwrite each other. */
+export function uniqueNames<T extends { name: string }>(files: T[]): T[] {
+  const seen = new Map<string, number>();
+  return files.map((file) => {
+    const count = (seen.get(file.name) ?? 0) + 1;
+    seen.set(file.name, count);
+    if (count === 1) return file;
+    const dot = file.name.lastIndexOf('.');
+    const name = dot > 0
+      ? `${file.name.slice(0, dot)}-${count}${file.name.slice(dot)}`
+      : `${file.name}-${count}`;
+    return { ...file, name };
+  });
+}
+
 export async function downloadZip(files: { name: string; blob: Blob }[], zipName: string): Promise<void> {
   const zip = new JSZip();
-  for (const file of files) zip.file(file.name, file.blob);
+  for (const file of uniqueNames(files)) zip.file(file.name, file.blob);
   downloadBlob(await zip.generateAsync({ type: 'blob' }), zipName);
 }
 
@@ -20,7 +35,7 @@ export async function downloadZip(files: { name: string; blob: Blob }[], zipName
 export async function saveToFolder(files: { name: string; blob: Blob }[]): Promise<string | null> {
   if (!window.pixcaleDesktop) throw new Error('Salva in cartella è disponibile solo nell\'app desktop.');
   const payload = await Promise.all(
-    files.map(async (f) => ({ name: f.name, data: await f.blob.arrayBuffer() })),
+    uniqueNames(files).map(async (f) => ({ name: f.name, data: await f.blob.arrayBuffer() })),
   );
   return window.pixcaleDesktop.saveToFolder(payload);
 }

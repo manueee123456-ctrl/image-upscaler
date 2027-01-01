@@ -3,7 +3,14 @@ import type { SourceImage } from '../types';
 /** Decode a file once; EXIF orientation is applied by the browser. */
 export async function loadSource(file: File): Promise<SourceImage> {
   if (!file.type.startsWith('image/')) throw new Error(`"${file.name}" non è una foto.`);
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    throw new Error(
+      `Non riesco ad aprire "${file.name}": formato non supportato dal browser (es. HEIC) o file danneggiato.`,
+    );
+  }
   return { file, bitmap, url: URL.createObjectURL(file) };
 }
 

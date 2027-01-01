@@ -10,6 +10,7 @@ interface BatchItem { file: File; thumb: string; result?: ProcessedImage; error?
 
 export class Batch {
   private items: BatchItem[] = [];
+  private running = false;
 
   constructor(private getSettings: () => Settings) {
     wireDropzone(el('batch-drop'), el<HTMLInputElement>('batch-input'), (files) => this.add(files));
@@ -32,6 +33,8 @@ export class Batch {
   }
 
   private async run(): Promise<void> {
+    if (this.running) return;
+    this.running = true;
     const settings = this.getSettings();
     const wrap = el('batch-progress-wrap');
     const bar = el('batch-progress');
@@ -41,21 +44,24 @@ export class Batch {
 
     for (const [index, item] of this.items.entries()) {
       el('batch-status').textContent = `${index + 1}/${this.items.length} · ${item.file.name}`;
+      let source: Awaited<ReturnType<typeof loadSource>> | null = null;
       try {
-        const source = await loadSource(item.file);
+        source = await loadSource(item.file);
         if (item.result) URL.revokeObjectURL(item.result.url);
         item.result = await processImage(source, settings);
         item.error = undefined;
         savedBefore += item.file.size;
         savedAfter += item.result.blob.size;
-        source.bitmap.close();
       } catch (error) {
         item.error = error instanceof Error ? error.message : String(error);
+      } finally {
+        if (source) { URL.revokeObjectURL(source.url); source.bitmap.close(); }
       }
       bar.style.width = `${((index + 1) / this.items.length) * 100}%`;
       this.render();
     }
 
+    this.running = false;
     wrap.hidden = true;
     el('batch-status').textContent =
       `${formatBytes(savedBefore)} → ${formatBytes(savedAfter)} (${savingPercent(savedBefore, savedAfter)}% risparmiato)`;
@@ -63,8 +69,11 @@ export class Batch {
   }
 
   private outputs(): { name: string; blob: Blob }[] {
-    const format = this.getSettings().format;
-    return this.done().map((i) => ({ name: outputName(i.file.name, format), blob: i.result!.blob }));
+    // Extension from each actual result, not the current setting.
+    return this.done().map((i) => ({
+      name: outputName(i.file.name, i.result!.blob.type || this.getSettings().format),
+      blob: i.result!.blob,
+    }));
   }
 
   private async exportZip(): Promise<void> {
@@ -120,7 +129,7 @@ export class Batch {
       });
       list.append(li);
     });
-    el<HTMLButtonElement>('batch-run').disabled = this.items.length === 0;
+    el<HTMLButtonElement>('batch-run').disabled = this.items.length === 0 || this.running;
     const hasResults = this.done().length > 0;
     el<HTMLButtonElement>('batch-zip').disabled = !hasResults;
     el<HTMLButtonElement>('batch-pdf').disabled = !hasResults;

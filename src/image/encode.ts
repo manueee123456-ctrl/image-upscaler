@@ -33,15 +33,18 @@ export async function encode(
 
   const target = targetKb * 1024;
   if (format !== 'image/png') {
-    let lo = 1, hi = quality, best = blob;
+    // best = highest quality that fits; smallest = fallback when even
+    // quality 1 cannot reach the target (never return the huge original).
+    let lo = 1, hi = quality, best: Blob | null = null, smallest = blob;
     for (let i = 0; i < 8; i++) {
       const mid = Math.round((lo + hi) / 2);
       const candidate = await toBlob(flat, format, mid);
+      if (candidate.size < smallest.size) smallest = candidate;
       if (candidate.size <= target) { best = candidate; lo = mid + 1; }
       else { hi = mid - 1; }
       if (lo > hi) break;
     }
-    return { blob: best, width: flat.width, height: flat.height };
+    return { blob: best ?? smallest, width: flat.width, height: flat.height };
   }
 
   // PNG is lossless: shrink dimensions until the target is met.

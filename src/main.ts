@@ -58,8 +58,10 @@ async function acceptSingle(files: File[]): Promise<void> {
   const [file] = imageFiles(files);
   if (!file) { setStatus('Quel file non è una foto supportata.', true); return; }
   try {
+    // Load first: a broken replacement must not destroy the current photo.
+    const next = await loadSource(file);
     if (source) { URL.revokeObjectURL(source.url); source.bitmap.close(); }
-    source = await loadSource(file);
+    source = next;
     controls.setAspect(source.bitmap.width, source.bitmap.height);
     el('dropzone').hidden = true;
     el('viewer').hidden = false;
@@ -110,7 +112,8 @@ function updateStats(): void {
 
 on(el('download-btn'), 'click', () => {
   if (!source || !result) return;
-  downloadBlob(result.blob, outputName(source.file.name, controls.settings.format));
+  // Extension from the actual result, not the (maybe just-changed) setting.
+  downloadBlob(result.blob, outputName(source.file.name, result.blob.type || controls.settings.format));
   setStatus('Foto scaricata.');
 });
 
